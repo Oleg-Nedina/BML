@@ -98,3 +98,60 @@ Dall'esecuzione di [`scripts/07_run_foldx_buildmodel.py`](file:///home/olly/UNI/
 2. **Sub-additività di `K37L + H68G` (`+1.278 kcal/mol`):** Poiché `LYS 37` e `HIS 68` si trovano entrambi adiacenti a `HIS 67 (HSE)`, i loro gusci di rilassamento locale si sovrappongono parzialmente, dimostrando perché è essenziale eseguire `BuildModel` prima della MD.
 3. **Conferma fisica dell'epistasi AI su `A59G + D60L` (`-0.563 kcal/mol` di sinergia):** `D60L` da sola è frenata dallo scontro con `ALA 59` (`-0.430 ± 1.743 kcal/mol`), ma combinata con `A59G` (`-2.555 kcal/mol`) scende a **`-3.548 ± 0.676 kcal/mol`**, confermando con il force field di FoldX l'epistasi predetta dalla Graph Neural Network ThermoMPNN-D!
 4. **Record assoluto del Triplo Mutante `K37L + H68G + T103L` (`ANK2 + ANK3 + ANK4`):** **`-5.032 ± 0.210 kcal/mol`** (`Best = -5.392 kcal/mol`).
+
+---
+
+## 🔎 5. Audit Pre/Post-MD di Alessia (28–29 Novembre 2026)
+
+### 5.1 WT caricato correttamente; differenza delle box iniziali WT–mutanti da chiarire
+- **Misure fornite da Alessia**, eseguendo in VMD su Windows `report/02_scripts/01_validate_wt_preparation.tcl`: `21461` atomi, `118` CA, carica proteica `-5.0000 e`, carica totale `0.0000 e`, `6535` acque, `23 Na+ / 18 Cl-`; corrispondenza dei residui CA e spostamento massimo dei CA `0.0000 Å`.
+- **Criticità geometrica da ricontrollare dopo minimizzazione:** contatto `N82–O80 = 2.143 Å`. Lo screening non rileva coppie proteina–ossigeno dell'acqua o proteina–ioni sotto `2.0 Å`; non costituisce una validazione energetica completa.
+- **Evidenza dai file di configurazione:** `04_md_simulations/WT/wt_400K_seed1.conf` imposta una cella iniziale `71.840 × 58.972 × 54.840 Å`, mentre `04_md_simulations/K37L_H68G_T103L/K37L_H68G_T103L_400K_seed1.conf` imposta `72.589 × 58.517 × 58.883 Å`.
+- **Conferma documentale:** `04_md_simulations/matched_systems_qc_report.txt`, righe 6–11, riporta anch'esso dimensioni diverse per WT e mutanti. La dichiarazione di box identiche in `COMANDI_ALE.md`, Parte B, punto 4, non corrisponde a questi file.
+- **Verifica estesa su richiesta di Alessia:** controllati tutti i 18 `.conf` in `04_md_simulations/` (3 seed per WT, K37L, T103L, K37L_T103L, H68G e K37L_H68G_T103L). Tutti e 3 i WT specificano `71.840 × 58.972 × 54.840 Å`; tutti e 15 i `.conf` mutanti specificano `72.589 × 58.517 × 58.883 Å`. I tre WT leggono la stessa coppia `01_structures/2myo_wb_ionized.psf` e `.pdb`. Alla verifica pre-lancio del 28 novembre non erano stati trovati `.log`, `.xsc` o `.xst` in `04_md_simulations/`: quel confronto riguardava gli input iniziali, non certificava le celle effettive di precedenti esecuzioni.
+- **Interpretazione limitata all'evidenza:** questa differenza non dimostra da sola che il confronto sia inutilizzabile e non quantifica un effetto sulle metriche. Impedisce però di dichiarare box iniziali identiche. Prima della campagna finale va concordato se uniformare la preparazione o documentare e giustificare esplicitamente la differenza.
+- **Non correggere soltanto i vettori della cella nei `.conf`:** eventuali modifiche devono essere coerenti con coordinate, solvatazione, ioni e protocollo comune. In questo audit non sono stati modificati input di simulazione né eseguite run dall'assistente.
+
+### 5.2 Triplicato WT completato; controllo di esecuzione positivo (29 Novembre 2026)
+- **Esecuzione di Alessia in WSL:** primo avvio interrotto con Ctrl+C; successivo lancio del launcher con argomento `8`, dal 28 novembre alle 20:47:21 al 29 novembre alle 09:37:16 CET, completato secondo l'output fornito dall'utente.
+- **Verifica diretta dei tre log**, ora presenti in `04_md_simulations/WT/`: ciascuno riporta timestep `2 fs`, termostato Langevin a `400 K`, minimizzazione di `1000` step, dinamica di `1250000` step e `End of program`. Seed effettivamente riportati nei log: `12345`, `23456`, `34567`.
+- **Nessun `FATAL ERROR` rilevato nei tre log.** Sono presenti messaggi di scrittura finale DCD, coordinate, velocità e cella al passo `1251000`, confermato anche nei tre `.xsc`. Il contatore include i `1000` step di minimizzazione: la dinamica richiesta resta di `2.5 ns` per replica, `7.5 ns` complessivi.
+- **Limite del controllo:** completamento numerico e presenza dei file non dimostrano equilibrazione, correttezza di tutte le metriche o validità del confronto con i mutanti. Analisi delle traiettorie, controllo del contatto corto iniziale e questione delle box restano aperti.
+
+### 5.3 Chiusura di VMD non equivalente ad analisi completata (29 Novembre 2026)
+- Dopo la chiusura di VMD segnalata da Alessia, sono presenti i sei output `05_analysis/WT_s1_*`, inclusi i 118 residui di `WT_s1_q_per_residue.dat`. Osservabili e Q temporale del seed 1 arrivano al frame 1250.
+- Il seed 2 ha soltanto `WT_s2_observables.dat`: l'ultima riga completa è il frame 1090, seguita da una riga troncata `10`. Gli output `WT_s3_*` sono assenti. Quindi il triplicato non è completamente analizzato, anche se le tre run NAMD risultano terminate.
+- Dai soli file non si identifica la causa della chiusura. Non attribuirla senza diagnostica a RAM, STRIDE, driver o corruzione delle traiettorie; non usare i dati parziali per medie del triplicato. La ripetizione proposta riguarda soltanto lo script di analisi `09`, non la MD.
+- **Controllo successivo:** il seed 2 ha ora i sei output attesi, con osservabili, Q temporale e H-bond fino al frame 1250 e tabella Q per tutti i 118 residui. Per il seed 3, al momento della lettura, è presente soltanto il file degli osservabili fino al frame 728. Senza conferma che VMD si sia chiuso, questo indica incompletezza al momento dell'ispezione, non dimostra un nuovo arresto.
+
+### 5.4 Output dell'analisi `09` completi per il triplicato WT (29 Novembre 2026)
+- Dopo la conferma di Alessia che VMD era ancora aperto, è stato osservato un avanzamento dei file del seed 3. Al successivo controllo sono presenti tutti i 18 output WT attesi in `05_analysis/`: per ciascuno dei seed 1–3, `observables`, `q_time`, `rmsf`, `q_per_residue`, `hbonds` e `hbonds_details`.
+- Verificati nei tre seed: osservabili, Q temporale e H-bond con frame iniziale 0 e finale 1250; RMSF fino al residuo 118; tabelle Q per tutti i 118 residui; report di dettaglio H-bond non vuoti. La nuova tabella `WT_s3_q_per_residue.dat` contiene 119 righe, inclusa l'intestazione.
+- Questa è una verifica di completezza degli output, non una dimostrazione di equilibrazione, significatività statistica o piena comparabilità WT–mutanti. Prima dei grafici finali restano l'analisi specifica `12` (H-bond 3.5 Å / 30° ed eliche) e le verifiche scientifiche già annotate.
+
+### 5.5 Output dell'analisi `12` completi per il triplicato WT (29 Novembre 2026)
+- Verificati in `05_analysis/helices_hbonds/` tutti i 15 output WT attesi: per ogni seed 1–3, H-bond proteici, loro dettaglio, H-bond del backbone, geometrie delle sette eliche e matrice STRIDE.
+- Per ciascun seed, i file H-bond arrivano al frame 1250 alla riga 1251; i file delle geometrie arrivano al frame 1250 alla riga 1252, inclusa l'intestazione. Le matrici STRIDE arrivano al frame 1250 alla riga 626: il numero ridotto di righe è previsto dal campionamento ogni due frame in `scripts/12_analyze_hbonds_and_helices.tcl`, non indica un'interruzione.
+- I tre report di dettaglio sono presenti e non vuoti. Non sono stati rilevati marcatori NaN/Inf nei `.dat` WT della cartella. I dati di analisi VMD `09` e `12` sono quindi completi per le tre repliche; la rigenerazione dei report e PDF Python e la valutazione scientifica restano passaggi successivi.
+
+### 5.6 Blocco del plotting Python in WSL: SciPy mancante (29 Novembre 2026)
+- Nel controllo degli import eseguito da Alessia, `/usr/bin/python3` non trova SciPy (`ModuleNotFoundError`). Il comando si interrompe prima di importare Matplotlib: non dedurne la disponibilità o l'assenza da questo output.
+- È un problema dell'ambiente di plotting, non una prova di errore o perdita dei dati MD/VMD. Proposto un ambiente virtuale esterno al repository nel filesystem Linux per le tre dipendenze dei plot (NumPy, SciPy, Matplotlib). Installazione ed esecuzione restano a carico dell'utente; esito ancora da confermare.
+
+### 5.7 Audit pre-commit: plotting completato, ma figura dei residui instabili incoerente
+- Sono ora presenti e leggibili i cinque PDF e i due report attesi dai plotter `10`/`12`. I report aggiornati riconoscono WT con tre seed, mentre i quattro mutanti disponibili hanno un solo seed; non equiparare la SD fra repliche WT alla SD temporale delle singole run mutanti.
+- `scripts/10_plot_final_validation_bekker.py`, righe 490–503: il pannello C di `fig11` mostra il conteggio sotto 0.75 ma dichiara 0.60; il limite superiore 49 taglia barre con valori circa 59–67 e il titolo fisso «da 41 a 23!» non descrive i dati correnti. È un errore di presentazione/selezione della metrica da correggere nel generatore, non una prova di errore nelle traiettorie.
+- La tabella precedente `00_TABELLA_CONFRONTO_WT_vs_TRIPLO.txt` e i PDF `01`–`03` non rappresentano il nuovo aggregato WT n=3. Il loro generatore `11` legge soltanto il seed 1: non basta rilanciarlo per ottenere il triplicato.
+- Ulteriori limiti verificati nel codice: `ddof=1` nello script `10` contro `ddof=0` per gli H-bond nello script `12`; heatmap STRIDE del primo seed, non medie del triplicato; RMSF calcolato sull'intera traiettoria. Documentare/uniformare le definizioni prima delle conclusioni finali.
+- Evidenze, fonti e checklist di versionamento in `STATUS/AUDIT_WT_2026-11-29.md`. Nessun commit/staging o ricalcolo eseguito dall'assistente; stato Git esatto ancora da acquisire dall'utente.
+
+### 5.8 Versione aggiuntiva dei plotter, preservando gli originali di Oleg
+- Su autorizzazione dell'utente creata `scripts/ale_multiseed/`; gli script originali e i PDF precedenti non sono stati sostituiti. I nuovi output, quando generati dall'utente, andranno soltanto in `06_presentation/ale_multiseed/`.
+- La nuova implementazione distingue SD/varianza fra seed da fluttuazioni temporali e usa `ddof=1`; per n=1 lascia l'incertezza non stimabile. Include bande/whisker, conteggio critico realmente sotto Q_i=0.60, confronto WT–Triplo multi-seed e heatmap della frazione di seed in stato STRIDE H.
+- Inizialmente aggiunti controlli di completezza, test sintetici e README. Questa voce documenta una modifica software, non nuovi risultati scientifici validati; per l'esecuzione successiva dei plotter e la semplificazione del pacchetto vedere sotto.
+
+### 5.9 Nuovi plotter eseguiti dall'utente e otto PDF verificati
+- I tre file di stato della nuova cartella riportano `completo` per le esecuzioni del 29 novembre 2026 alle 16:36 UTC. Aperti tutti gli otto PDF: sono presenti bande/barre ±SD del WT n=3, mutanti n=1 espliciti e heatmap di occupazione fra seed; il conteggio critico di `fig11` è ora coerente con Q_i < 0.60 e non è tagliato.
+- `conteggi_critici.txt` riporta WT 19.667 ± 0.577, mentre i mutanti n=1 hanno SD NA. Il CSV H-bond riporta WT 44.48404255, SD campionaria 0.3565913173 e varianza 0.1271573676; i campi SD/varianza dei mutanti n=1 sono vuoti. Sono valori letti dagli output, non un ricalcolo indipendente.
+- Versioni effettive registrate nella provenienza: Python 3.12.3, NumPy 2.5.5, Matplotlib 3.11.2. Stato Git esatto ancora pendente. Nessuna inferenza definitiva WT–mutanti o certificazione di equilibrazione derivata da questo controllo.
+- Su richiesta di Alessia, test e README aggiuntivo esclusi dal pacchetto operativo: il sorgente dei test risulta già assente e il README è stato rimosso. Conservati script, controlli degli input e tutti i risultati; solo le intestazioni del codice sono state aggiornate per togliere i rimandi al README. Il riferimento per le slide è `06_presentation/ale_multiseed/`, senza necessità di rigenerare i PDF per questa pulizia.

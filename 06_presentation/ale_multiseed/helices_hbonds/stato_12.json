@@ -1,0 +1,13 @@
+{
+  "stato": "completo",
+  "avvio_UTC": "2026-11-29T16:36:33.263948+00:00",
+  "fine_UTC": "2026-11-29T16:36:35.738560+00:00",
+  "file": [
+    "06_presentation/ale_multiseed/helices_hbonds/05_hbonds_and_helices_summary.txt",
+    "06_presentation/ale_multiseed/helices_hbonds/statistiche_finestra.csv",
+    "06_presentation/ale_multiseed/helices_hbonds/medie_per_seed.csv",
+    "06_presentation/ale_multiseed/helices_hbonds/05_hbonds_comparison_WT_vs_Mutants.pdf",
+    "06_presentation/ale_multiseed/helices_hbonds/06_alpha_helices_timeline_and_H1_H7_behavior.pdf",
+    "06_presentation/ale_multiseed/helices_hbonds/provenienza.json"
+  ]
+}

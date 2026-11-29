@@ -1,0 +1,17 @@
+{
+  "stato": "completo",
+  "avvio_UTC": "2026-11-29T16:36:11.648898+00:00",
+  "fine_UTC": "2026-11-29T16:36:14.619631+00:00",
+  "file": [
+    "06_presentation/ale_multiseed/bekker_table2_and_epistasis_report.txt",
+    "06_presentation/ale_multiseed/statistiche_finestra.csv",
+    "06_presentation/ale_multiseed/medie_per_seed.csv",
+    "06_presentation/ale_multiseed/statistiche_per_residuo.csv",
+    "06_presentation/ale_multiseed/fig9_matched_q_time_and_repeats.pdf",
+    "06_presentation/ale_multiseed/fig10_per_residue_delta_qi_and_rmsf.pdf",
+    "06_presentation/ale_multiseed/fig11_epistatic_cycle_and_observables.pdf",
+    "06_presentation/ale_multiseed/fonte_FoldX.csv",
+    "06_presentation/ale_multiseed/conteggi_critici.txt",
+    "06_presentation/ale_multiseed/provenienza.json"
+  ]
+}

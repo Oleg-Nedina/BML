@@ -1,0 +1,17 @@
+{
+  "stato": "completo",
+  "avvio_UTC": "2026-11-29T16:36:22.157516+00:00",
+  "fine_UTC": "2026-11-29T16:36:24.298749+00:00",
+  "file": [
+    "06_presentation/ale_multiseed/WT_vs_Triplo/statistiche_sistemi.txt",
+    "06_presentation/ale_multiseed/WT_vs_Triplo/statistiche_finestra.csv",
+    "06_presentation/ale_multiseed/WT_vs_Triplo/medie_per_seed.csv",
+    "06_presentation/ale_multiseed/WT_vs_Triplo/00_TABELLA_CONFRONTO_WT_vs_TRIPLO.txt",
+    "06_presentation/ale_multiseed/WT_vs_Triplo/confronto_medie.csv",
+    "06_presentation/ale_multiseed/WT_vs_Triplo/statistiche_per_residuo.csv",
+    "06_presentation/ale_multiseed/WT_vs_Triplo/01_WT_vs_Triplo_Q_value_tempo_e_moduli.pdf",
+    "06_presentation/ale_multiseed/WT_vs_Triplo/02_WT_vs_Triplo_RMSD_Rgyr_SASA_3AAA.pdf",
+    "06_presentation/ale_multiseed/WT_vs_Triplo/03_WT_vs_Triplo_per_residuo_Qi_e_RMSF.pdf",
+    "06_presentation/ale_multiseed/WT_vs_Triplo/provenienza.json"
+  ]
+}

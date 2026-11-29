@@ -1,0 +1,6 @@
+sistema,ddG_kcal_mol,sd_FoldX_kcal_mol,fonte
+WT,0.0,0.0,03_mutations/buildmodel_epistasis_report.txt
+K37L,-2.438,0.87,03_mutations/buildmodel_epistasis_report.txt
+T103L,-1.15,0.143,03_mutations/buildmodel_epistasis_report.txt
+K37L_T103L,-3.652,0.656,03_mutations/buildmodel_epistasis_report.txt
+K37L_H68G_T103L,-5.032,0.21,03_mutations/buildmodel_epistasis_report.txt

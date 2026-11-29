@@ -1,0 +1,6 @@
+Residui critici Q_i < 0.60, media ± SD fra seed:
+WT (2MYO): 19.667 ± 0.577
+K37L: 12.000 (SD NA; n=1)
+T103L: 17.000 (SD NA; n=1)
+Doppio K37L+T103L: 18.000 (SD NA; n=1)
+Triplo K37L+H68G+T103L: 11.000 (SD NA; n=1)
