@@ -32,7 +32,7 @@ if {$argc >= 2} {
 }
 
 if {$target_mut eq "WT"} {
-    set mut_psf "02_wt_baseline/wt_wb_ionized.psf"
+    set mut_psf "01_structures/2myo_wb_ionized.psf"
     set mut_dcd "04_md_simulations/WT/wt_400K_seed${seed_num}.dcd"
     if {![file exists $mut_dcd] && $seed_num == 1} {
         set mut_dcd "02_wt_baseline/wt_400K.dcd"

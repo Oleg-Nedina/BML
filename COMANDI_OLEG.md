@@ -39,7 +39,13 @@ grep -E "TIMING|Benchmark|End of program|FATAL ERROR" 04_md_simulations/K37L_H68
 
 ## 📊 2. Comandi per Analisi Completa e Generazione dei Risultati da Mandare ad Alessia
 
-Appena finisce una mutazione (o dopo aver fatto `git pull` per ricevere i nuovi seed del `WT` di Alessia), lancia questa sequenza dalla cartella `BML/`:
+Appena finisce una mutazione (o dopo aver fatto `git pull` per ricevere i nuovi seed del `WT` di Alessia), puoi lanciare **tutta la pipeline di analisi multi-seed ($\mu \pm \sigma$ + Welch $t$-test) in un solo comando** dalla cartella `BML/`:
+
+```bash
+bash scripts/genera_confronto_prof_WT_vs_Triplo.sh
+```
+
+*(Oppure, se preferisci eseguire i singoli passi a mano:)*
 
 ### A. Estrazione Dati VMD (`Q-value` *Yang et al. 1998* + `Frame 0 = DCD`, `RMSD`, `RMSF`, `SASA`, `Rgyr`, `H-Bonds 3.5 Å / 30°`, `7 α-eliche H1–H7`):
 ```bash

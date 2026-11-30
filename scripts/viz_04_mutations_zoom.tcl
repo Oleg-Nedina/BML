@@ -1,13 +1,21 @@
 # ==============================================================================
-# viz_04_mutations_zoom.tcl
-# Punto 3 della Scaletta del Prof (Laboratory_Project_2026.pdf, Slide 3 & 19):
-# Confronto strutturale 3D in VMD tra il Matched Wild-Type e il Triplo/Doppio
-# Mutante generato da FoldX BuildModel (K37L in ANK2, H68G in ANK3, T103L in ANK4),
-# evidenziando come le sostituzioni migliorano le interazioni locali senza
-# toccare i 24 residui della Functional Mask (3AAA).
+# viz_04_mutations_zoom.tcl  (Versione Pulita ad Alto Contrasto + Zoom Singoli)
+# Confronto strutturale 3D in VMD tra Matched WT e Triplo Mutante
+# (K37L in Repeat 1, H68G in Repeat 2, T103L in C-terminal):
+#   - Backbone della proteina semi-trasparente (colori Yang et al. 1998) così
+#     le 3 mutazioni SALTANO SUBITO ALL'OCCHIO senza essere coperte dal nastro!
+#   - Catene laterali WT originali (LYS 37, HIS 68, THR 103) -> ROSSO acceso
+#   - Catene laterali MUTATE (LEU 37, GLY 68*, LEU 103)      -> VERDE brillante
+#     (*per GLY 68, che non ha catena laterale, aggiunge una sfera VDW sul CA!)
+#   - Supporta sia vista globale sia zoom automatico su ciascuna singola mutazione!
 #
-# Esecuzione dalla cartella principale BML/:
-#   vmd -e scripts/viz_04_mutations_zoom.tcl
+# Esecuzione dalla cartella BML/:
+#   vmd -e scripts/viz_04_mutations_zoom.tcl              (vista globale 3 siti)
+#   vmd -e scripts/viz_04_mutations_zoom.tcl -args 37     (zoom su K37L + core Rep1)
+#   vmd -e scripts/viz_04_mutations_zoom.tcl -args 68     (zoom su H68G + turn 65-69)
+#   vmd -e scripts/viz_04_mutations_zoom.tcl -args 103    (zoom su T103L + C-term)
+#
+# Oppure nella console VMD scrivi semplicemente: zoom37 | zoom68 | zoom103 | zoomall
 # ==============================================================================
 
 color Display Background white
@@ -15,71 +23,138 @@ axes location Off
 display projection Orthographic
 display depthcue off
 display rendermode GLSL
+display antialias on
+display ambientocclusion on
 
 set wt_pdb  "03_mutations/final_models_pdb/2myo_matched_WT_for_K37L_H68G_T103L.pdb"
 set mut_pdb "03_mutations/final_models_pdb/2myo_mut_K37L_H68G_T103L.pdb"
 
-# 1. Carica il Matched Wild-Type (Mol 0 - Semitrasparente Grigio/Rosso sui siti WT)
-mol new $wt_pdb
-mol rename top "WT_Matched_Reference"
-mol delrep 0 top
+# 1. Carica Matched Wild-Type (Mol 0)
+set mol_wt [mol new $wt_pdb]
+mol rename $mol_wt "WT_Matched_Reference"
+mol delrep 0 $mol_wt
 
-# Backbone WT trasparente
-mol representation NewCartoon 0.28 20.0 4.1 0
-mol color ColorID 2
-mol selection "protein"
-mol material Transparent
-mol addrep top
-
-# Catene laterali WT nei 3 siti mutati (K37, H68, T103) in Rosso/Arancio (Stato Originale Instabile)
-mol representation Licorice 0.22 16.0 16.0
+# Rep 0 (WT): Catene laterali originali WT (LYS 37, HIS 68, THR 103) in ROSSO acceso
+mol representation Licorice 0.24 22.0 22.0
 mol color ColorID 1
 mol selection "resid 37 68 103 and noh"
-mol material Opaque
-mol addrep top
+mol material AOShiny
+mol addrep $mol_wt
 
-# 2. Carica il Modello Mutato BuildModel (Mol 1 - Colorato per Ankyrin Repeat + Siti Mutati in Verde/Blu)
-mol new $mut_pdb
-mol rename top "Mutant_K37L_H68G_T103L"
-mol delrep 0 top
+# 2. Carica Modello Mutato BuildModel (Mol 1)
+set mol_mut [mol new $mut_pdb]
+mol rename $mol_mut "Mutant_K37L_H68G_T103L"
+mol delrep 0 $mol_mut
 
-# Regioni strutturali Yang et al. (1998):
-# N-term (1-27, Blu), Repeat 1 (28-60, Ciano), Repeat 2 (61-93, Arancio), C-term (94-118, Verde)
+# Rep 0..3 (Mut): 4 regioni Yang et al. (1998) in NewCartoon SOTTILE e SEMITRASPARENTE
+# cosi' i residui mutati dentro il core si vedono perfettamente!
 foreach {r_range cid} {"1 to 27" 0 "28 to 60" 10 "61 to 93" 3 "94 to 118" 7} {
-    mol representation NewCartoon 0.30 20.0 4.1 0
+    mol representation NewCartoon 0.22 20.0 3.6 0
     mol color ColorID $cid
-    mol selection "resid $r_range"
-    mol material Opaque
-    mol addrep top
+    mol selection "protein and resid $r_range"
+    mol material Transparent
+    mol addrep $mol_mut
 }
 
-# Catene laterali MUTATE (LEU 37, GLY 68, LEU 103) in Verde/Name (Licorice spesso)
-mol representation Licorice 0.30 20.0 20.0
-mol color Name
+# Rep 4 (Mut): Catene laterali MUTATE (LEU 37, GLY 68, LEU 103) in VERDE brillante spesso
+mol representation Licorice 0.30 22.0 22.0
+mol color ColorID 7
 mol selection "resid 37 68 103 and noh"
-mol material Opaque
-mol addrep top
+mol material AOShiny
+mol addrep $mol_mut
 
-# Intorno locale entro 4.5 A dai siti mutati (per mostrare il nuovo packing idrofobico e l'assenza di clash)
-mol representation Licorice 0.14 14.0 14.0
-mol color Name
-mol selection "(noh and not resid 37 68 103) and within 4.5 of (resid 37 68 103)"
-mol material Transparent
-mol addrep top
+# Rep 5 (Mut): Sfera VDW VERDE sul C-alpha di GLY 68 (la Glicina non ha catena laterale!)
+mol representation VDW 0.55 20.0
+mol color ColorID 7
+mol selection "resid 68 and name CA"
+mol material AOShiny
+mol addrep $mol_mut
 
-# Ponte H inter-repeat protetto: HIS 40 (HSD) -> SER 74 (OG)
-mol representation Licorice 0.18 16.0 16.0
+# Rep 6 (Mut): Residui idrofobici vicini del core / tasca (entro 4.2 A dai 3 siti) in Licorice sottile grigio/atomi
+mol representation Licorice 0.12 16.0 16.0
+mol color ColorID 2
+mol selection "(protein and noh and not resid 37 68 103) and within 4.2 of (resid 37 68 103)"
+mol material AOChalky
+mol addrep $mol_mut
+# Spento di default nella vista globale; acceso automaticamente negli zoom 37/68/103!
+mol showrep $mol_mut 6 off
+
+# Rep 7 (Mut): Ponte H inter-repeat protetto HIS 40 -> SER 74 (Viola)
+mol representation Licorice 0.18 18.0 18.0
 mol color ColorID 11
 mol selection "resid 40 74 and noh"
-mol material Opaque
-mol addrep top
+mol material AOChalky
+mol addrep $mol_mut
 
-display resetview
+# Helper per centrare e zoomare in modo pulito su un singolo sito mutato
+proc focus_site {res_id neighbors_sel} {
+    global mol_wt mol_mut
+    # Mostra solo quel sito specifico in WT (Rosso) e Mutato (Verde)
+    mol modselect 0 $mol_wt "resid $res_id and noh"
+    mol modselect 4 $mol_mut "resid $res_id and noh"
+    if {$res_id == 68} {
+        mol showrep $mol_mut 5 on
+    } else {
+        mol showrep $mol_mut 5 off
+    }
+    mol modselect 6 $mol_mut "protein and noh and ($neighbors_sel)"
+    mol showrep $mol_mut 6 on
+    mol showrep $mol_mut 7 off
+
+    # Centra la camera esattamente sul residuo target e fa zoom
+    set sel [atomselect $mol_mut "resid $res_id and name CA"]
+    set com [measure center $sel]
+    $sel delete
+    molinfo $mol_mut set center [list $com]
+    molinfo $mol_wt  set center [list $com]
+    display resetview
+    scale by 2.4
+    puts ">>> ZOOM ATTIVO SU RESIDUO $res_id (WT = Rosso | Mutato = Verde | Tasca locale = Grigio)"
+}
+
+proc zoom37 {} {
+    focus_site 37 "resid 35 36 38 40 42 50 51 53 54 67"
+    puts "    K37L (Repeat 1): LYS 37 (Rosso) -> LEU 37 (Verde) sigilla il core ILE50/LEU51/PHE53!"
+}
+
+proc zoom68 {} {
+    focus_site 68 "resid 65 66 67 69 70 71 74"
+    puts "    H68G (Repeat 2): HIS 68 (Rosso) -> GLY 68 (Sfera Verde) rilassa il beta-turn 65-69!"
+}
+
+proc zoom103 {} {
+    focus_site 103 "resid 98 100 101 102 104 105 112 113 115"
+    puts "    T103L (C-terminal): THR 103 (Rosso) -> LEU 103 (Verde) riempie la cavita' C-term verso H7!"
+}
+
+proc zoomall {} {
+    global mol_wt mol_mut
+    mol modselect 0 $mol_wt "resid 37 68 103 and noh"
+    mol modselect 4 $mol_mut "resid 37 68 103 and noh"
+    mol showrep $mol_mut 5 on
+    mol showrep $mol_mut 6 off
+    mol showrep $mol_mut 7 on
+    display resetview
+    puts ">>> VISTA GLOBALE ATTIVA: tutti e 3 i siti mutati (37, 68, 103)"
+}
+
+# Applica eventuale argomento da riga di comando (-args 37 | 68 | 103)
+if {$argc >= 1} {
+    set target [lindex $argv 0]
+    if {$target eq "37"}  { zoom37 }
+    if {$target eq "68"}  { zoom68 }
+    if {$target eq "103"} { zoom103 }
+} else {
+    zoomall
+}
+
 puts "\n=========================================================================="
-puts " SCENA 3D VMD CARICATA (Yang et al. 1998): Matched WT (Rosso) vs Mutanti (Name)"
-puts "   - Residuo 37  (Repeat 1, 28-60):   LYS 37 (WT Rosso) -> LEU 37 (Mutato)"
-puts "   - Residuo 68  (Repeat 2, 61-93):   HIS 68 (WT Rosso) -> GLY 68 (Mutato)"
-puts "   - Residuo 103 (C-terminal, 94-118): THR 103 (WT Rosso) -> LEU 103 (Mutato)"
-puts "   - Viola: Ponte H inter-repeat protetto HIS 40 -> SER 74"
-puts " Per salvare l'immagine per la Slide 6: File -> Render -> Snapshot / Tachyon"
+puts " SCENA 3D AD ALTO CONTRASTO CARICATA (Yang et al. 1998)"
+puts "   - Cartoon semitrasparente: N-term (Blu), Rep1 (Ciano), Rep2 (Arancio), C-term (Verde)"
+puts "   - ROSSO brillante : Catene originali WT (LYS 37, HIS 68, THR 103)"
+puts "   - VERDE brillante : Catene mutate (LEU 37, sfera CA GLY 68, LEU 103)"
+puts "   - VIOLA           : Ponte H protetto HIS 40 -> SER 74"
+puts ""
+puts " COMANDI RAPIDI (anche in TkConsole): zoom37 | zoom68 | zoom103 | zoomall"
+puts " Salva screenshot in: PRESENTAZIONE/immagini/06_vmd_3d_da_scattare/"
 puts "==========================================================================\n"

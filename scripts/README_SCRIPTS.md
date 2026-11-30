@@ -30,9 +30,16 @@ Questo documento spiega in modo semplice e operativo **come lanciare ogni script
 | **15** | `scripts/07_run_foldx_buildmodel.py` | Fase 3 | **FoldX `BuildModel` (`n=5`) + Epistasi + PDF** | `python3 scripts/07_run_foldx_buildmodel.py` |
 | **16** | `scripts/viz_04_mutations_zoom.tcl` | Fase 3 | **Grafica 3D VMD (Matched WT vs Mutanti)** | `vmd -e scripts/viz_04_mutations_zoom.tcl` |
 | **17** | `scripts/08_build_matched_mutants_charmm36m.tcl` | Fase 4 | **Setup Topologico Matched CHARMM36m + `.conf`** | `vmd -dispdev text -e scripts/08_build_matched_mutants_charmm36m.tcl` |
-| **18** | `04_md_simulations/run_batch_phase4.sh` | Fase 4 | **Batch MD Multi-Seed (`seed1`/`oleg`/`alessia`)** | `bash 04_md_simulations/run_batch_phase4.sh seed1 8` |
-| **19** | `scripts/09_analyze_matched_validation.tcl` | Fase 5 | **Analisi VMD Multi-Seed (`analysisMD.tcl` + $Q$)** | `vmd -dispdev text -e scripts/09_analyze_matched_validation.tcl` |
-| **20** | `scripts/10_plot_final_validation_bekker.py` | Fase 5 | **Bekker Table II + Test $t$ + Grafici PDF Finali** | `python3 scripts/10_plot_final_validation_bekker.py` |
+| **18** | `04_md_simulations/<VAR>/run_<VAR>_3seeds.sh` | Fase 4 | **Triplicato MD 400 K (`3 seeds: 12345, 23456, 34567`)** | `bash 04_md_simulations/K37L_H68G_T103L/run_K37L_H68G_T103L_3seeds.sh 8` |
+| **19** | `scripts/09_analyze_matched_validation.tcl` | Fase 5 | **Analisi VMD Multi-Seed ($Q$ Yang 1998, RMSD, RMSF)** | `vmd -dispdev text -e scripts/09_analyze_matched_validation.tcl` |
+| **20** | `scripts/12_analyze_hbonds_and_helices.tcl` | Fase 5 | **Analisi VMD H-Bonds (`3.5 Å / 30°`) + 7 Eliche (`H1–H7`)** | `vmd -dispdev text -e scripts/12_analyze_hbonds_and_helices.tcl` |
+| **21** | `scripts/10_plot_single_runs_400K.py` | Fase 5 | **Plot & Report Individuali Multi-Seed per Variante** | `python3 scripts/10_plot_single_runs_400K.py` |
+| **22** | `scripts/10_plot_final_validation_bekker.py` | Fase 5 | **Bekker Table II + Welch $t$-test + `fig9..11` ($\mu \pm \sigma$)** | `python3 scripts/10_plot_final_validation_bekker.py` |
+| **23** | `scripts/11_compare_wt_vs_triple_for_prof.py` | Fase 5 | **Confronto 1-vs-1 Multi-Seed `WT` vs `Triplo` (`.pdf`+`.png`)** | `python3 scripts/11_compare_wt_vs_triple_for_prof.py` |
+| **24** | `scripts/12_plot_hbonds_and_helices.py` | Fase 5 | **Plot Multi-Seed H-Bonds & 7 $\alpha$-Eliche `H1–H7`** | `python3 scripts/12_plot_hbonds_and_helices.py` |
+| **25** | `scripts/genera_confronto_prof_WT_vs_Triplo.sh` | Fase 5 | **Pipeline Completa Post-MD (1 comando = tutto)** | `bash scripts/genera_confronto_prof_WT_vs_Triplo.sh` |
+| **26** | `scripts/viz_05_md_comparison_400K.tcl` | Fase 5 | **Grafica 3D VMD (Singola Traiettoria 400 K, Yang 1998)** | `vmd -e scripts/viz_05_md_comparison_400K.tcl` |
+| **27** | `scripts/viz_06_wt_vs_triple_400K.tcl` | Fase 5 | **Grafica 3D VMD (Sovrapposizione `WT` vs `Triplo` + `H6/H7`)** | `vmd -e scripts/viz_06_wt_vs_triple_400K.tcl` |
 
 ---
 
@@ -61,11 +68,11 @@ Questo documento spiega in modo semplice e operativo **come lanciare ogni script
   ```
 - **Cosa aspettarsi come output VISIVO (Finestra 3D di VMD):**
   - Si apre la finestra grafica di VMD con **sfondo bianco pulito** e senza assi cartesiani.
-  - Vedrete una proteina a forma di "molla curva" (solenoide $\alpha$-elica) divisa in **4 colori**:
-    - **Blu** = `ANK1` (residui 1–34, N-terminale)
-    - **Ciano** = `ANK2` (residui 35–67)
-    - **Arancione** = `ANK3` (residui 68–100)
-    - **Verde** = `ANK4` (residui 101–118, C-terminale)
+  - Vedrete una proteina a forma di "molla curva" (solenoide $\alpha$-elica) divisa nelle **4 regioni strutturali di *Yang et al. (1998)***:
+    - **Blu** = `N-terminal` (residui 1–27: `H1, H2`)
+    - **Ciano** = `Ankyrin Repeat 1` (residui 28–60: loop `32–36`, `H3, H4`)
+    - **Arancione** = `Ankyrin Repeat 2` (residui 61–93: loop `65–69`, `H5, H6`)
+    - **Verde** = `C-terminal` (residui 94–118: `H7`)
   - Sulla faccia concava dei loop vedrete **3 bastoncini Rossi** che sporgono: sono **`TRP 8`, `ASP 44`, `GLU 78`** (i 3 ganci funzionali).
   - Al centro vedrete i bastoncini colorati per atomo delle istidine **`HIS 40`** e **`HIS 67`** e dei loro partner di legame a idrogeno.
   - **Come fare le foto:** Aprendo `Graphics -> Representations`, potete fare doppio click sulla riga `Surf` per accendere una "nuvola" rossa semitrasparente sopra i 24 amminoacidi della zona funzionale vietata, e salvare l'immagine da `File -> Render -> Snapshot`!

@@ -31,7 +31,7 @@ if {$argc >= 1} {
 }
 
 # Percorsi WT (compatibile sia con 04_md_simulations/WT/ sia con 02_wt_baseline/ per Seed 1)
-set wt_psf "02_wt_baseline/wt_wb_ionized.psf"
+set wt_psf "01_structures/2myo_wb_ionized.psf"
 set wt_dcd "04_md_simulations/WT/wt_400K_seed${seed_num}.dcd"
 if {![file exists $wt_dcd] && $seed_num == 1} {
     set wt_dcd "02_wt_baseline/wt_400K.dcd"
@@ -61,7 +61,12 @@ mol addfile $tr_dcd step 2 waitfor all molid $mol_tr
 mol rename $mol_tr "Triple_K37L_H68G_T103L_400K_seed${seed_num}"
 mol delrep 0 $mol_tr
 
-# 3. Allinea TUTTI i frame di entrambe le molecole sul backbone (CA) del Frame 0 del WT
+# 3. Ricomponi PBC sulla proteina e allinea TUTTI i frame di entrambe le molecole sul CA del Frame 0 del WT
+package require pbctools
+foreach mid [list $mol_wt $mol_tr] {
+    pbc wrap -molid $mid -compound residue -center com -centersel "protein" -all
+}
+
 set ref_ca [atomselect $mol_wt "protein and name CA" frame 0]
 
 foreach mid [list $mol_wt $mol_tr] {
@@ -78,9 +83,9 @@ foreach mid [list $mol_wt $mol_tr] {
 }
 $ref_ca delete
 
-# --- RAPPRESENTAZIONI WILD-TYPE (Mol 0: Rosso Trasparente) ---
-# Rep 0: Backbone completo WT in Rosso semitrasparente (Ghost)
-mol representation NewCartoon 0.28 20.0 4.1 0
+# --- RAPPRESENTAZIONI WILD-TYPE (Mol 0: Rosso ben visibile) ---
+# Rep 0: Backbone completo WT in Rosso (AOChalky leggermente più sottile del Triplo per massimo contrasto)
+mol representation NewCartoon 0.25 20.0 3.8 0
 mol color ColorID 1
 mol selection "protein"
 mol material Transparent
