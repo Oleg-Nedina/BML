@@ -1,0 +1,18 @@
+{
+  "status": "three_figures_exported_visual_review_pending",
+  "files": [
+    "PRESENTAZIONE/immagini/05_focus_WT_vs_Triplo_3seeds/regenerated/01_WT_vs_triple_local_analysis.png",
+    "PRESENTAZIONE/immagini/05_focus_WT_vs_Triplo_3seeds/regenerated/01_WT_vs_triple_local_analysis.pdf",
+    "06_presentation/regenerated_wt_triple/01_WT_vs_triple_local_analysis.pdf",
+    "PRESENTAZIONE/immagini/05_focus_WT_vs_Triplo_3seeds/regenerated/02_WT_vs_triple_helical_persistence.png",
+    "PRESENTAZIONE/immagini/05_focus_WT_vs_Triplo_3seeds/regenerated/02_WT_vs_triple_helical_persistence.pdf",
+    "06_presentation/regenerated_wt_triple/02_WT_vs_triple_helical_persistence.pdf",
+    "PRESENTAZIONE/immagini/05_focus_WT_vs_Triplo_3seeds/regenerated/03_WT_vs_triple_functional_mask_RMSD.png",
+    "PRESENTAZIONE/immagini/05_focus_WT_vs_Triplo_3seeds/regenerated/03_WT_vs_triple_functional_mask_RMSD.pdf",
+    "06_presentation/regenerated_wt_triple/03_WT_vs_triple_functional_mask_RMSD.pdf",
+    "PRESENTAZIONE/immagini/05_focus_WT_vs_Triplo_3seeds/regenerated/supporting_summary.csv",
+    "PRESENTAZIONE/immagini/05_focus_WT_vs_Triplo_3seeds/regenerated/supporting_summary.md",
+    "PRESENTAZIONE/immagini/05_focus_WT_vs_Triplo_3seeds/regenerated/consistency_checks.csv",
+    "PRESENTAZIONE/immagini/05_focus_WT_vs_Triplo_3seeds/regenerated/provenance.json"
+  ]
+}

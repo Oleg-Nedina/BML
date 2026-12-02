@@ -1,0 +1,7 @@
+"mutation","state","kind","input_pdb","target_residue","element_repairs","fit_CA_RMSD_A","context_resids"
+"K37L","WT","single","03_mutations/final_models_pdb/2myo_matched_WT_for_K37L.pdb","LYS37","{N X N} {CA X C} {C X C} {O X O} {CB X C} {CG X C} {CD X C} {CE X C} {NZ X N}","0.0","29 30 32 36 38 39 40 41 50 51 53 60 63 64 67 71"
+"K37L","MUT","single","03_mutations/final_models_pdb/2myo_mut_K37L.pdb","LEU37","{N X N} {CA X C} {C X C} {O X O} {CB X C} {CG X C} {CD1 X C} {CD2 X C}","0.0","29 30 32 36 38 39 40 41 50 51 53 60 63 64 67 71"
+"H68G","WT","single","03_mutations/final_models_pdb/2myo_matched_WT_for_H68G.pdb","HIS68","{N X N} {CA X C} {C X C} {O X O} {CB X C} {CG X C} {ND1 X N} {CD2 X C} {CE1 X C} {NE2 X N}","0.0","65 66 67 69 97"
+"H68G","MUT","single","03_mutations/final_models_pdb/2myo_mut_H68G.pdb","GLY68","{N X N} {CA X C} {C X C} {O X O}","0.0","65 66 67 69 97"
+"T103L","WT","single","03_mutations/final_models_pdb/2myo_matched_WT_for_T103L.pdb","THR103","{N X N} {CA X C} {C X C} {O X O} {CB X C} {OG1 X O} {CG2 X C}","0.0","73 76 77 94 95 100 101 102 104 105 107 116 117"
+"T103L","MUT","single","03_mutations/final_models_pdb/2myo_mut_T103L.pdb","LEU103","{N X N} {CA X C} {C X C} {O X O} {CB X C} {CG X C} {CD1 X C} {CD2 X C}","0.0","73 76 77 94 95 100 101 102 104 105 107 116 117"

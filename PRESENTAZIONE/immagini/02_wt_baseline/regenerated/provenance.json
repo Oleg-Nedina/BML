@@ -1,0 +1,111 @@
+{
+  "created_utc": "2026-11-30T14:52:27.082232+00:00",
+  "status": "four_figures_exported",
+  "excluded_figures": [
+    "WT_Q_regions.png",
+    "WT_Alpha_Hbonds.png",
+    "fig5_wt_baseline_plots.png",
+    "fig5b_wt_analysisMD_observables.png"
+  ],
+  "plot_style": {
+    "panel_color": "#f2f2f2",
+    "grid_color": "#c7c7c7",
+    "grid_linewidth": 0.8,
+    "grid_alpha": 0.8,
+    "grid_linestyle": "-"
+  },
+  "runtime": {
+    "python": "3.12.3",
+    "numpy": "2.5.5",
+    "matplotlib": "3.11.2"
+  },
+  "configurations": {
+    "300K": {
+      "path": "02_wt_baseline/wt_300K.conf",
+      "timestep_fs": 2.0,
+      "dcdfreq_steps": 1000,
+      "frame_dt_ns": 0.002,
+      "duration_ns": 1.5,
+      "nframes": 751
+    },
+    "400K": {
+      "path": "02_wt_baseline/wt_400K.conf",
+      "timestep_fs": 2.0,
+      "dcdfreq_steps": 1000,
+      "frame_dt_ns": 0.002,
+      "duration_ns": 2.5,
+      "nframes": 1251
+    }
+  },
+  "native_contacts": {
+    "cutoff_A": 4.5,
+    "selection": "protein and noh",
+    "reference": "DCD frame 0, separately for each temperature",
+    "explicit_sequence_neighbor_exclusion": false
+  },
+  "qi_window": {
+    "first_frame": 875,
+    "last_frame": 1250,
+    "fraction": 0.3
+  },
+  "selected_sites": {
+    "K37": {
+      "qi": 0.4,
+      "initial_contacts": 105
+    },
+    "H68": {
+      "qi": 0.7742,
+      "initial_contacts": 44
+    },
+    "T103": {
+      "qi": 0.6271,
+      "initial_contacts": 63
+    }
+  },
+  "rmsf": "full_unequal_pilot_durations",
+  "numerical_recomputation_used": false,
+  "inputs_crc32": {
+    "01_structures/raw/2MYO.pdb": "8e4f26c2",
+    "02_wt_baseline/q_per_residue_400K.dat": "4570e5ff",
+    "02_wt_baseline/q_time_300K.dat": "54b2d90d",
+    "02_wt_baseline/q_time_400K.dat": "b0a0d40a",
+    "02_wt_baseline/rgyr_300K.dat": "c0b6943a",
+    "02_wt_baseline/rgyr_400K.dat": "c2bdb15c",
+    "02_wt_baseline/rmsd_300K.dat": "982f5926",
+    "02_wt_baseline/rmsd_400K.dat": "57de5e38",
+    "02_wt_baseline/rmsf_300K.dat": "a8ae88f7",
+    "02_wt_baseline/rmsf_400K.dat": "4e91966b",
+    "02_wt_baseline/sasa_300K.dat": "2df2aca0",
+    "02_wt_baseline/sasa_400K.dat": "fb83a180",
+    "02_wt_baseline/unstable_residues_report.txt": "194a4e0e",
+    "02_wt_baseline/wt_300K.conf": "a3587892",
+    "02_wt_baseline/wt_400K.conf": "f2234f4c",
+    "report/01_protein_characterization.md": "eb4b801b",
+    "report/01_utilities/02_ankyrin_region_summary.csv": "84ae7619",
+    "scripts/03_analyze_wt_baseline.tcl": "8f6a6dee",
+    "scripts/VMDextensions.tcl": "0632a344",
+    "scripts/plot_wt_presentation.py": "6e53b70e"
+  },
+  "outputs": [
+    "PRESENTAZIONE/immagini/02_wt_baseline/regenerated/WT_RMSD_time.png",
+    "06_presentation/regenerated_wt_baseline/WT_RMSD_time.pdf",
+    "PRESENTAZIONE/immagini/02_wt_baseline/regenerated/WT_Q_time.png",
+    "06_presentation/regenerated_wt_baseline/WT_Q_time.pdf",
+    "PRESENTAZIONE/immagini/02_wt_baseline/regenerated/WT_Rg_SASA.png",
+    "06_presentation/regenerated_wt_baseline/WT_Rg_SASA.pdf",
+    "PRESENTAZIONE/immagini/02_wt_baseline/regenerated/WT_structural_regions_corrected.png",
+    "06_presentation/regenerated_wt_baseline/WT_structural_regions_corrected.pdf"
+  ],
+  "limitations": [
+    "Saved pilot tables, not the later multi-seed simulations.",
+    "Legacy tables have no embedded run hashes. Their association with the current analysis script is supported by headers, zero-frame values and the residue report, not an independently certified historical execution.",
+    "Time is relative to DCD frame 0. Configurations specify 2 fs x 1000 steps = 0.002 ns/frame; saved indices span 0..750 and 0..1250. Without the original pilot DCD/logs, absolute first-frame timing and coordinate provenance are unverified.",
+    "Each temperature uses its own DCD frame-0 reference, not a shared experimental PDB.",
+    "Contacts: VMD measure contacts, protein heavy atoms, 4.5 A; no explicit sequence-separation filter. VMD excludes directly bonded atom pairs.",
+    "Rg uses measure rgyr on protein without an explicit weight argument. Do not describe the saved Rg as independently verified mass-weighted Rg.",
+    "SASA uses the whole protein selection and a 1.4 A probe.",
+    "The final 30% window is not evidence of equilibration; these are single pilot runs.",
+    "WT_Q_regions is excluded: saved regional Q boundaries are not verifiable. No reconstruction, approximation or recovery is attempted."
+  ],
+  "visual_validation": "pending user inspection"
+}

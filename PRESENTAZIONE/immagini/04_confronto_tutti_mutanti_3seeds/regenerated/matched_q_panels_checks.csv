@@ -1,0 +1,161 @@
+system,panel_or_metric,comparison,n_values,max_absolute_difference,tolerance,status
+WT,C,Q_phil_all independent mean/SD,2,0.0,1e-14,PASS
+WT,Q_phil_all,independent mean,1251,0.0,1e-14,PASS
+WT,Q_phil_all,independent sample SD,1251,0.0,1e-14,PASS
+WT,Q_phil_all,s1 original/config time,1251,0.0,1e-14,PASS
+WT,Q_phil_all,s2 original/config time,1251,0.0,1e-14,PASS
+WT,Q_phil_all,s3 original/config time,1251,0.0,1e-14,PASS
+WT,C,Q_all independent mean/SD,2,0.0,1e-14,PASS
+WT,Q_all,independent mean,1251,0.0,1e-14,PASS
+WT,Q_all,independent sample SD,1251,0.0,1e-14,PASS
+WT,Q_all,s1 original/config time,1251,0.0,1e-14,PASS
+WT,Q_all,s2 original/config time,1251,0.0,1e-14,PASS
+WT,Q_all,s3 original/config time,1251,0.0,1e-14,PASS
+WT,C,Q_phob_small independent mean/SD,2,0.0,1e-14,PASS
+K37L,C,Q_phil_all independent mean/SD,2,0.0,1e-14,PASS
+K37L,Q_phil_all,independent mean,1251,0.0,1e-14,PASS
+K37L,Q_phil_all,independent sample SD,1251,0.0,1e-14,PASS
+K37L,Q_phil_all,s1 original/config time,1251,0.0,1e-14,PASS
+K37L,Q_phil_all,s2 original/config time,1251,0.0,1e-14,PASS
+K37L,Q_phil_all,s3 original/config time,1251,0.0,1e-14,PASS
+K37L,C,Q_all independent mean/SD,2,0.0,1e-14,PASS
+K37L,Q_all,independent mean,1251,0.0,1e-14,PASS
+K37L,Q_all,independent sample SD,1251,0.0,1e-14,PASS
+K37L,Q_all,s1 original/config time,1251,0.0,1e-14,PASS
+K37L,Q_all,s2 original/config time,1251,0.0,1e-14,PASS
+K37L,Q_all,s3 original/config time,1251,0.0,1e-14,PASS
+K37L,C,Q_phob_small independent mean/SD,2,0.0,1e-14,PASS
+T103L,C,Q_phil_all independent mean/SD,2,0.0,1e-14,PASS
+T103L,Q_phil_all,independent mean,1251,0.0,1e-14,PASS
+T103L,Q_phil_all,independent sample SD,1251,0.0,1e-14,PASS
+T103L,Q_phil_all,s1 original/config time,1251,0.0,1e-14,PASS
+T103L,Q_phil_all,s2 original/config time,1251,0.0,1e-14,PASS
+T103L,Q_phil_all,s3 original/config time,1251,0.0,1e-14,PASS
+T103L,C,Q_all independent mean/SD,2,0.0,1e-14,PASS
+T103L,Q_all,independent mean,1251,0.0,1e-14,PASS
+T103L,Q_all,independent sample SD,1251,0.0,1e-14,PASS
+T103L,Q_all,s1 original/config time,1251,0.0,1e-14,PASS
+T103L,Q_all,s2 original/config time,1251,0.0,1e-14,PASS
+T103L,Q_all,s3 original/config time,1251,0.0,1e-14,PASS
+T103L,C,Q_phob_small independent mean/SD,2,0.0,1e-14,PASS
+K37L_T103L,C,Q_phil_all independent mean/SD,2,0.0,1e-14,PASS
+K37L_T103L,Q_phil_all,independent mean,1251,0.0,1e-14,PASS
+K37L_T103L,Q_phil_all,independent sample SD,1251,0.0,1e-14,PASS
+K37L_T103L,Q_phil_all,s1 original/config time,1251,0.0,1e-14,PASS
+K37L_T103L,Q_phil_all,s2 original/config time,1251,0.0,1e-14,PASS
+K37L_T103L,Q_phil_all,s3 original/config time,1251,0.0,1e-14,PASS
+K37L_T103L,C,Q_all independent mean/SD,2,0.0,1e-14,PASS
+K37L_T103L,Q_all,independent mean,1251,0.0,1e-14,PASS
+K37L_T103L,Q_all,independent sample SD,1251,0.0,1e-14,PASS
+K37L_T103L,Q_all,s1 original/config time,1251,0.0,1e-14,PASS
+K37L_T103L,Q_all,s2 original/config time,1251,0.0,1e-14,PASS
+K37L_T103L,Q_all,s3 original/config time,1251,0.0,1e-14,PASS
+K37L_T103L,C,Q_phob_small independent mean/SD,2,0.0,1e-14,PASS
+K37L_H68G_T103L,C,Q_phil_all independent mean/SD,2,0.0,1e-14,PASS
+K37L_H68G_T103L,Q_phil_all,independent mean,1251,0.0,1e-14,PASS
+K37L_H68G_T103L,Q_phil_all,independent sample SD,1251,0.0,1e-14,PASS
+K37L_H68G_T103L,Q_phil_all,s1 original/config time,1251,0.0,1e-14,PASS
+K37L_H68G_T103L,Q_phil_all,s2 original/config time,1251,0.0,1e-14,PASS
+K37L_H68G_T103L,Q_phil_all,s3 original/config time,1251,0.0,1e-14,PASS
+K37L_H68G_T103L,C,Q_all independent mean/SD,2,0.0,1e-14,PASS
+K37L_H68G_T103L,Q_all,independent mean,1251,0.0,1e-14,PASS
+K37L_H68G_T103L,Q_all,independent sample SD,1251,0.0,1e-14,PASS
+K37L_H68G_T103L,Q_all,s1 original/config time,1251,0.0,1e-14,PASS
+K37L_H68G_T103L,Q_all,s2 original/config time,1251,0.0,1e-14,PASS
+K37L_H68G_T103L,Q_all,s3 original/config time,1251,0.0,1e-14,PASS
+K37L_H68G_T103L,C,Q_phob_small independent mean/SD,2,0.0,1e-14,PASS
+WT,C,Q_phil_all saved-report mean/SD,2,3.723404255340235e-05,5.00001e-05,PASS
+WT,C,Q_all saved-report mean/SD,2,2.9268458480818677e-05,5.00001e-05,PASS
+WT,C,Q_phob_small saved-report mean/SD,2,4.434077495074802e-05,5.00001e-05,PASS
+K37L,C,Q_phil_all saved-report mean/SD,2,3.102836879442794e-05,5.00001e-05,PASS
+K37L,C,Q_all saved-report mean/SD,2,3.338980196237497e-05,5.00001e-05,PASS
+K37L,C,Q_phob_small saved-report mean/SD,2,1.764184397157198e-05,5.00001e-05,PASS
+T103L,C,Q_phil_all saved-report mean/SD,2,4.042553191452303e-05,5.00001e-05,PASS
+T103L,C,Q_all saved-report mean/SD,2,1.817375886536965e-05,5.00001e-05,PASS
+T103L,C,Q_phob_small saved-report mean/SD,2,2.0914876227032253e-05,5.00001e-05,PASS
+K37L_T103L,C,Q_phil_all saved-report mean/SD,2,3.344004077210361e-05,5.00001e-05,PASS
+K37L_T103L,C,Q_all saved-report mean/SD,2,2.0390070922138293e-05,5.00001e-05,PASS
+K37L_T103L,C,Q_phob_small saved-report mean/SD,2,3.147163120598151e-05,5.00001e-05,PASS
+K37L_H68G_T103L,C,Q_phil_all saved-report mean/SD,2,3.4663120567324235e-05,5.00001e-05,PASS
+K37L_H68G_T103L,C,Q_all saved-report mean/SD,2,3.0919826847203465e-05,5.00001e-05,PASS
+K37L_H68G_T103L,C,Q_phob_small saved-report mean/SD,2,3.1914893616868945e-05,5.00001e-05,PASS
+WT,Q_phil_all,rendered mean time,1251,0.0,0.0,PASS
+WT,Q_phil_all,rendered mean Q,1251,0.0,0.0,PASS
+WT,Q_phil_all,rendered band time,1251,0.0,0.0,PASS
+WT,Q_phil_all,rendered lower band,1251,0.0,0.0,PASS
+WT,Q_phil_all,rendered upper band,1251,0.0,0.0,PASS
+K37L,Q_phil_all,rendered mean time,1251,0.0,0.0,PASS
+K37L,Q_phil_all,rendered mean Q,1251,0.0,0.0,PASS
+K37L,Q_phil_all,rendered band time,1251,0.0,0.0,PASS
+K37L,Q_phil_all,rendered lower band,1251,0.0,0.0,PASS
+K37L,Q_phil_all,rendered upper band,1251,0.0,0.0,PASS
+T103L,Q_phil_all,rendered mean time,1251,0.0,0.0,PASS
+T103L,Q_phil_all,rendered mean Q,1251,0.0,0.0,PASS
+T103L,Q_phil_all,rendered band time,1251,0.0,0.0,PASS
+T103L,Q_phil_all,rendered lower band,1251,0.0,0.0,PASS
+T103L,Q_phil_all,rendered upper band,1251,0.0,0.0,PASS
+K37L_T103L,Q_phil_all,rendered mean time,1251,0.0,0.0,PASS
+K37L_T103L,Q_phil_all,rendered mean Q,1251,0.0,0.0,PASS
+K37L_T103L,Q_phil_all,rendered band time,1251,0.0,0.0,PASS
+K37L_T103L,Q_phil_all,rendered lower band,1251,0.0,0.0,PASS
+K37L_T103L,Q_phil_all,rendered upper band,1251,0.0,0.0,PASS
+K37L_H68G_T103L,Q_phil_all,rendered mean time,1251,0.0,0.0,PASS
+K37L_H68G_T103L,Q_phil_all,rendered mean Q,1251,0.0,0.0,PASS
+K37L_H68G_T103L,Q_phil_all,rendered band time,1251,0.0,0.0,PASS
+K37L_H68G_T103L,Q_phil_all,rendered lower band,1251,0.0,0.0,PASS
+K37L_H68G_T103L,Q_phil_all,rendered upper band,1251,0.0,0.0,PASS
+WT,Q_all,rendered mean time,1251,0.0,0.0,PASS
+WT,Q_all,rendered mean Q,1251,0.0,0.0,PASS
+WT,Q_all,rendered band time,1251,0.0,0.0,PASS
+WT,Q_all,rendered lower band,1251,0.0,0.0,PASS
+WT,Q_all,rendered upper band,1251,0.0,0.0,PASS
+K37L,Q_all,rendered mean time,1251,0.0,0.0,PASS
+K37L,Q_all,rendered mean Q,1251,0.0,0.0,PASS
+K37L,Q_all,rendered band time,1251,0.0,0.0,PASS
+K37L,Q_all,rendered lower band,1251,0.0,0.0,PASS
+K37L,Q_all,rendered upper band,1251,0.0,0.0,PASS
+T103L,Q_all,rendered mean time,1251,0.0,0.0,PASS
+T103L,Q_all,rendered mean Q,1251,0.0,0.0,PASS
+T103L,Q_all,rendered band time,1251,0.0,0.0,PASS
+T103L,Q_all,rendered lower band,1251,0.0,0.0,PASS
+T103L,Q_all,rendered upper band,1251,0.0,0.0,PASS
+K37L_T103L,Q_all,rendered mean time,1251,0.0,0.0,PASS
+K37L_T103L,Q_all,rendered mean Q,1251,0.0,0.0,PASS
+K37L_T103L,Q_all,rendered band time,1251,0.0,0.0,PASS
+K37L_T103L,Q_all,rendered lower band,1251,0.0,0.0,PASS
+K37L_T103L,Q_all,rendered upper band,1251,0.0,0.0,PASS
+K37L_H68G_T103L,Q_all,rendered mean time,1251,0.0,0.0,PASS
+K37L_H68G_T103L,Q_all,rendered mean Q,1251,0.0,0.0,PASS
+K37L_H68G_T103L,Q_all,rendered band time,1251,0.0,0.0,PASS
+K37L_H68G_T103L,Q_all,rendered lower band,1251,0.0,0.0,PASS
+K37L_H68G_T103L,Q_all,rendered upper band,1251,0.0,0.0,PASS
+WT,C,rendered pale SD cap,2,1.1102230246251565e-16,1e-14,PASS
+WT,C,rendered pale SD cap,2,1.1102230246251565e-16,1e-14,PASS
+WT,C,rendered pale SD cap,2,1.1102230246251565e-16,1e-14,PASS
+WT,C,rendered bar means,3,0.0,0.0,PASS
+WT,C,rendered whisker positions,6,0.0,0.0,PASS
+WT,C,rendered whisker limits,6,0.0,0.0,PASS
+K37L,C,rendered pale SD cap,2,1.1102230246251565e-16,1e-14,PASS
+K37L,C,rendered pale SD cap,2,1.1102230246251565e-16,1e-14,PASS
+K37L,C,rendered pale SD cap,2,1.1102230246251565e-16,1e-14,PASS
+K37L,C,rendered bar means,3,0.0,0.0,PASS
+K37L,C,rendered whisker positions,6,0.0,0.0,PASS
+K37L,C,rendered whisker limits,6,0.0,0.0,PASS
+T103L,C,rendered pale SD cap,2,0.0,1e-14,PASS
+T103L,C,rendered pale SD cap,2,1.1102230246251565e-16,1e-14,PASS
+T103L,C,rendered pale SD cap,2,0.0,1e-14,PASS
+T103L,C,rendered bar means,3,0.0,0.0,PASS
+T103L,C,rendered whisker positions,6,0.0,0.0,PASS
+T103L,C,rendered whisker limits,6,0.0,0.0,PASS
+K37L_T103L,C,rendered pale SD cap,2,1.1102230246251565e-16,1e-14,PASS
+K37L_T103L,C,rendered pale SD cap,2,0.0,1e-14,PASS
+K37L_T103L,C,rendered pale SD cap,2,0.0,1e-14,PASS
+K37L_T103L,C,rendered bar means,3,0.0,0.0,PASS
+K37L_T103L,C,rendered whisker positions,6,0.0,0.0,PASS
+K37L_T103L,C,rendered whisker limits,6,0.0,0.0,PASS
+K37L_H68G_T103L,C,rendered pale SD cap,2,0.0,1e-14,PASS
+K37L_H68G_T103L,C,rendered pale SD cap,2,0.0,1e-14,PASS
+K37L_H68G_T103L,C,rendered pale SD cap,2,0.0,1e-14,PASS
+K37L_H68G_T103L,C,rendered bar means,3,0.0,0.0,PASS
+K37L_H68G_T103L,C,rendered whisker positions,6,0.0,0.0,PASS
+K37L_H68G_T103L,C,rendered whisker limits,6,0.0,0.0,PASS

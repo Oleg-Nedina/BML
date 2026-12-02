@@ -1,0 +1,569 @@
+{
+  "created_utc": "2026-11-30T21:05:04.105742+00:00",
+  "python": "3.12.3",
+  "numpy": "2.5.5",
+  "matplotlib": "3.11.2",
+  "source_sha256": {
+    "04_md_simulations/K37L/K37L_400K_seed1.conf": "3592c39a27571e138893daa52aafe42d8a0552ee4ba9d261b9c5b83ea603520e",
+    "04_md_simulations/K37L/K37L_400K_seed2.conf": "ba9b14fea2598cf38658216d74392819b982984bbb8f87128a084a35cd66acff",
+    "04_md_simulations/K37L/K37L_400K_seed3.conf": "fbc436391baceb556cce0b7481ca7f1bbe8bde5301574e694ba98fc54c4b7453",
+    "04_md_simulations/K37L_H68G_T103L/K37L_H68G_T103L_400K_seed1.conf": "37e07d10589abe9082f87628fc3c1d26c595ce2f318f33d9ae3cb009347de124",
+    "04_md_simulations/K37L_H68G_T103L/K37L_H68G_T103L_400K_seed2.conf": "c97b805608cbd8c820c02f6c666bc8760adf33b6624c86c2701b52f3f74bbde7",
+    "04_md_simulations/K37L_H68G_T103L/K37L_H68G_T103L_400K_seed3.conf": "b4345d559a793d2f2dfa3c3ef263b88001752a942d2b8a525a48b181b9137ef9",
+    "04_md_simulations/K37L_T103L/K37L_T103L_400K_seed1.conf": "26cc60c91bd2b133563b244cad1bf47a51f214309b23de8bda3aaa7d04e011df",
+    "04_md_simulations/K37L_T103L/K37L_T103L_400K_seed2.conf": "c37629a7493d360e621a5fe3a0f87e1b02701f5543de7fef220a37c25ee7f09b",
+    "04_md_simulations/K37L_T103L/K37L_T103L_400K_seed3.conf": "bf7ec0660091fd84a21e748cbbd7c69ed71fe161d3e92f2adce5dcf2ddd82040",
+    "04_md_simulations/T103L/T103L_400K_seed1.conf": "592183a31937a96e7190816247d9cd39fa9111fd219cd333f89b6f9c38924280",
+    "04_md_simulations/T103L/T103L_400K_seed2.conf": "e8d6e9d9834627fe79856d5f59d7ee2472434b3480b709dccbbd0966148aef6d",
+    "04_md_simulations/T103L/T103L_400K_seed3.conf": "971230c9955d7386c14483c8f3c605443a1a5ca806f42fd256d793917285e464",
+    "04_md_simulations/WT/wt_400K_seed1.conf": "f3320cc2b50fe33e88b142258bef41c4b656f50c17064871a22282bb08cc950e",
+    "04_md_simulations/WT/wt_400K_seed2.conf": "55961d1cab0f3c244e8b2fce2b98044c89d53f86fed18f24ba120bb462f379a1",
+    "04_md_simulations/WT/wt_400K_seed3.conf": "909b745a66bc7fdcc566b1ef24c2b78299e30838e0cdae5380eccc831f978a56",
+    "05_analysis/K37L_H68G_T103L_s1_observables.dat": "ef54ca40f810394a5d21accf00beb4cf1ba20b437319c8104d435397f60f6419",
+    "05_analysis/K37L_H68G_T103L_s1_q_per_residue.dat": "830b361bbc2d8ef1e7e863706fc98ab30e13960e7829f82cb5477b5746bc5ad4",
+    "05_analysis/K37L_H68G_T103L_s1_q_time.dat": "fbf805ff20bc5a87aa2dc6d7dc320608ae5553628b66d34bfd358118442971fe",
+    "05_analysis/K37L_H68G_T103L_s2_observables.dat": "292717817f81995c4627e7ba2b651dbabd29263b55990862cd086bc609ce4dd3",
+    "05_analysis/K37L_H68G_T103L_s2_q_per_residue.dat": "0779b597e70cce14b53d04bd7715cef1c85fcc1553312214d7f227c75146b11c",
+    "05_analysis/K37L_H68G_T103L_s2_q_time.dat": "d32613effdd404dc32293c18c7560f935ecd668d153184133494ef3a968ecb68",
+    "05_analysis/K37L_H68G_T103L_s3_observables.dat": "bb63156659d65a2f5c829520ae38790c33e9ab728a0f132f9fbdc61da88bb3f5",
+    "05_analysis/K37L_H68G_T103L_s3_q_per_residue.dat": "a95efd20f71c002827df1fbc20c473c1b7f10ed3948180279d22a0c40e063018",
+    "05_analysis/K37L_H68G_T103L_s3_q_time.dat": "9d49b673dcf9235282d62a63595067de31628280c4b3208d99b9869652b24215",
+    "05_analysis/K37L_T103L_s1_observables.dat": "041343463be4bd731a0afd3881419aded3736ebe26c8b25b5b15e1d6bce63bd4",
+    "05_analysis/K37L_T103L_s1_q_per_residue.dat": "9478f001c3be2b5d615a7bdd6649bbd5bc246f21d728c49cad035a24ed50f91b",
+    "05_analysis/K37L_T103L_s1_q_time.dat": "56b6a6645b2596368700106c0301564de6bd1d60a591562cca35e0a253e4be10",
+    "05_analysis/K37L_T103L_s2_observables.dat": "3d51abd416e665a827f9c2ff9519410afb84c73c8e59370c924bc9af4e782d98",
+    "05_analysis/K37L_T103L_s2_q_per_residue.dat": "4689bdb7df368f997643db976e0b1200fce591d3d764d4f34418526d9f913c64",
+    "05_analysis/K37L_T103L_s2_q_time.dat": "045af9e7585575a1ab859a067715c4f9cda1d90dd94bde95a31588e2b027847d",
+    "05_analysis/K37L_T103L_s3_observables.dat": "c4925dfeab528f54b0b7c38947ae9e1c649f538da5b180f033332d74291a0e24",
+    "05_analysis/K37L_T103L_s3_q_per_residue.dat": "59b678195fc0dbd1cc0821c8b7984a208c7f83ed153870ea3f6f2dda91c30228",
+    "05_analysis/K37L_T103L_s3_q_time.dat": "11163b56b5bb393cce78fd6dd8ca5b0ed1eeed03aee0a5f7069ee699ea4423b5",
+    "05_analysis/K37L_s1_observables.dat": "49a433eed27d2212af758d526600c73b81536d4a44cb8ce210574f667227dfd1",
+    "05_analysis/K37L_s1_q_per_residue.dat": "0960f7da2f84b325f6bd25470474c5aaed42661a546a48a6e60dd5dade3a1974",
+    "05_analysis/K37L_s1_q_time.dat": "0f6bc487069e44f6d8de49bb5e20a2b6e24a37d796c10225fdc43560f49bfb5a",
+    "05_analysis/K37L_s2_observables.dat": "3bad2a267ab2dda2edf6cbeee17b660685fd0c1a18d0656072fed425ab8ba483",
+    "05_analysis/K37L_s2_q_per_residue.dat": "30c28528f2438da230aac8897d336b51ec053df932e6d90d265b600634eb93c8",
+    "05_analysis/K37L_s2_q_time.dat": "5d3e6d30f28dee5a3e05546b333df3c678b0545a2dc7b54a03af7ec3bb2b0860",
+    "05_analysis/K37L_s3_observables.dat": "ad69a23bf0918dbb4646a6f9a2e0da09f8b95a0822777d6fe86a77a67ef5d39d",
+    "05_analysis/K37L_s3_q_per_residue.dat": "334c54e9d86c4c831748fd9746835532d563e5362b967b4947a7695bce4544e1",
+    "05_analysis/K37L_s3_q_time.dat": "d891e1df3fc1644735f90f2a88d368b69b539f40748fff2ab0eb8d34656b7edf",
+    "05_analysis/T103L_s1_observables.dat": "3f17445b85080fbb5dc5a6a653b00da4539d5f1e8f746dc426a44e3e4f492085",
+    "05_analysis/T103L_s1_q_per_residue.dat": "3359fbbe21a9def057952893694f1fa4e7b5260abbdab9a0ea0f2e6e72007953",
+    "05_analysis/T103L_s1_q_time.dat": "44168013fdd8253d26123721d992fd57b2e874443fb1ca6ea7b738459411404b",
+    "05_analysis/T103L_s2_observables.dat": "6be4ff81d53bba05451517b3dc1312076b8e3ca5276f6ef402d9c9342f596748",
+    "05_analysis/T103L_s2_q_per_residue.dat": "28ce5bf37a3bacf2aff1d22f5d8c01320bec7a4957791d44dc8c983567d8ee15",
+    "05_analysis/T103L_s2_q_time.dat": "5ea622ea51919cecd685ee9d66b659ea73053b4027f8a0eec70178a58190f647",
+    "05_analysis/T103L_s3_observables.dat": "6ec07dc355c8f801741b9cc9bf904f327d7a30d422e1eae1d4313fb10cf2e718",
+    "05_analysis/T103L_s3_q_per_residue.dat": "fe41fb62fc623246f8da185f4d82f0083c3ab1abf97aad2086f34bf0ce8f3619",
+    "05_analysis/T103L_s3_q_time.dat": "9d52fba8efd6ce578d9ffde84f6fad98fc448e14e2ed1cc38639dd0e15b1a068",
+    "05_analysis/WT_s1_observables.dat": "52c33494271245ed6af637df01d5e29aac1b4f328faf1309788c767047d25bff",
+    "05_analysis/WT_s1_q_per_residue.dat": "79dce48ad7496177d378a359af4e663ab1a1dcce0ade40fd1c1774d4f4111f6b",
+    "05_analysis/WT_s1_q_time.dat": "be9bce6f98e91f968beb61e721ca3adb0b6418a55f3a42aa9bff9c2daa124c95",
+    "05_analysis/WT_s2_observables.dat": "1273990f4cf0c1a42e6f91574ba57a791c973acfa4078611836589c9fbec888b",
+    "05_analysis/WT_s2_q_per_residue.dat": "d350c2e07be2b2dcc374ca068e641816dfafea74404e3dd9da1c3708f0b800fd",
+    "05_analysis/WT_s2_q_time.dat": "939016e117f312d8cfc3957dd00200d69e8e5d8e2de7250728922afa46b3ed83",
+    "05_analysis/WT_s3_observables.dat": "3bce653c246648c39d00fac350418db301d393cbcc9b82fba991271053d209ef",
+    "05_analysis/WT_s3_q_per_residue.dat": "b2a4cfd7c2c6aeff92cfd7118f561ac8f3a1be23db657fd7a52598d161694c84",
+    "05_analysis/WT_s3_q_time.dat": "d99c38af0f406a480c81ad3a074fa76d6d4e31bc597fb938d9025662c3bd0f50",
+    "05_analysis/bekker_table2_and_epistasis_report.txt": "8937be1bf1475d8a9020b432985350123b86c136db91958455fbcca2493e0def",
+    "PRESENTAZIONE/supporto_tabelle/01_bekker_table2_e_varianza_5_sistemi.txt": "8937be1bf1475d8a9020b432985350123b86c136db91958455fbcca2493e0def",
+    "scripts/09_analyze_matched_validation.tcl": "1f65caf0bf6fc2317c2ac5c18c81c9e417f0217a4aa6a4e53e7fe2fd97b1a59a",
+    "scripts/10_plot_final_validation_bekker.py": "09dff62cbfe47a9d45b4313b57cdb800d5f8c15530d8b077e8bb8f4935e36068",
+    "scripts/VMDextensions.tcl": "39ef8e0f48fb43d85d4933a25abe62f6a52844f1164b4104c6f83bcd0b6a1576",
+    "scripts/ale_multiseed/multiseed_common.py": "9962f662e57d3cfc08f8ec0af198bbde5aa32d755d75e52f6e411fbe7e66d2e0",
+    "scripts/plot_matched_presentation.py": "ff3fda6044d9db2bc4c7a1d89e696c6ccbdca6405b0db28d57dd1027953a5b81",
+    "scripts/plot_wt_presentation.py": "13db7cb5f4042c7bba236bfaf4ce2bb74094b55863976b7030c07d949cd65095"
+  },
+  "configurations": {
+    "WT": [
+      {
+        "seed_index": 1,
+        "path": "04_md_simulations/WT/wt_400K_seed1.conf",
+        "dt_fs": 2.0,
+        "dcdfreq": 1000,
+        "steps": 1250000,
+        "random_seed": 12345,
+        "nframes": 1251,
+        "frame_dt_ns": 0.002,
+        "cell_vectors": [
+          [
+            71.84,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            58.972,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            54.84
+          ]
+        ]
+      },
+      {
+        "seed_index": 2,
+        "path": "04_md_simulations/WT/wt_400K_seed2.conf",
+        "dt_fs": 2.0,
+        "dcdfreq": 1000,
+        "steps": 1250000,
+        "random_seed": 23456,
+        "nframes": 1251,
+        "frame_dt_ns": 0.002,
+        "cell_vectors": [
+          [
+            71.84,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            58.972,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            54.84
+          ]
+        ]
+      },
+      {
+        "seed_index": 3,
+        "path": "04_md_simulations/WT/wt_400K_seed3.conf",
+        "dt_fs": 2.0,
+        "dcdfreq": 1000,
+        "steps": 1250000,
+        "random_seed": 34567,
+        "nframes": 1251,
+        "frame_dt_ns": 0.002,
+        "cell_vectors": [
+          [
+            71.84,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            58.972,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            54.84
+          ]
+        ]
+      }
+    ],
+    "K37L": [
+      {
+        "seed_index": 1,
+        "path": "04_md_simulations/K37L/K37L_400K_seed1.conf",
+        "dt_fs": 2.0,
+        "dcdfreq": 1000,
+        "steps": 1250000,
+        "random_seed": 12345,
+        "nframes": 1251,
+        "frame_dt_ns": 0.002,
+        "cell_vectors": [
+          [
+            72.589,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            58.517,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            58.883
+          ]
+        ]
+      },
+      {
+        "seed_index": 2,
+        "path": "04_md_simulations/K37L/K37L_400K_seed2.conf",
+        "dt_fs": 2.0,
+        "dcdfreq": 1000,
+        "steps": 1250000,
+        "random_seed": 23456,
+        "nframes": 1251,
+        "frame_dt_ns": 0.002,
+        "cell_vectors": [
+          [
+            72.589,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            58.517,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            58.883
+          ]
+        ]
+      },
+      {
+        "seed_index": 3,
+        "path": "04_md_simulations/K37L/K37L_400K_seed3.conf",
+        "dt_fs": 2.0,
+        "dcdfreq": 1000,
+        "steps": 1250000,
+        "random_seed": 34567,
+        "nframes": 1251,
+        "frame_dt_ns": 0.002,
+        "cell_vectors": [
+          [
+            72.589,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            58.517,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            58.883
+          ]
+        ]
+      }
+    ],
+    "T103L": [
+      {
+        "seed_index": 1,
+        "path": "04_md_simulations/T103L/T103L_400K_seed1.conf",
+        "dt_fs": 2.0,
+        "dcdfreq": 1000,
+        "steps": 1250000,
+        "random_seed": 12345,
+        "nframes": 1251,
+        "frame_dt_ns": 0.002,
+        "cell_vectors": [
+          [
+            72.589,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            58.517,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            58.883
+          ]
+        ]
+      },
+      {
+        "seed_index": 2,
+        "path": "04_md_simulations/T103L/T103L_400K_seed2.conf",
+        "dt_fs": 2.0,
+        "dcdfreq": 1000,
+        "steps": 1250000,
+        "random_seed": 23456,
+        "nframes": 1251,
+        "frame_dt_ns": 0.002,
+        "cell_vectors": [
+          [
+            72.589,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            58.517,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            58.883
+          ]
+        ]
+      },
+      {
+        "seed_index": 3,
+        "path": "04_md_simulations/T103L/T103L_400K_seed3.conf",
+        "dt_fs": 2.0,
+        "dcdfreq": 1000,
+        "steps": 1250000,
+        "random_seed": 34567,
+        "nframes": 1251,
+        "frame_dt_ns": 0.002,
+        "cell_vectors": [
+          [
+            72.589,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            58.517,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            58.883
+          ]
+        ]
+      }
+    ],
+    "K37L_T103L": [
+      {
+        "seed_index": 1,
+        "path": "04_md_simulations/K37L_T103L/K37L_T103L_400K_seed1.conf",
+        "dt_fs": 2.0,
+        "dcdfreq": 1000,
+        "steps": 1250000,
+        "random_seed": 12345,
+        "nframes": 1251,
+        "frame_dt_ns": 0.002,
+        "cell_vectors": [
+          [
+            72.589,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            58.517,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            58.883
+          ]
+        ]
+      },
+      {
+        "seed_index": 2,
+        "path": "04_md_simulations/K37L_T103L/K37L_T103L_400K_seed2.conf",
+        "dt_fs": 2.0,
+        "dcdfreq": 1000,
+        "steps": 1250000,
+        "random_seed": 23456,
+        "nframes": 1251,
+        "frame_dt_ns": 0.002,
+        "cell_vectors": [
+          [
+            72.589,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            58.517,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            58.883
+          ]
+        ]
+      },
+      {
+        "seed_index": 3,
+        "path": "04_md_simulations/K37L_T103L/K37L_T103L_400K_seed3.conf",
+        "dt_fs": 2.0,
+        "dcdfreq": 1000,
+        "steps": 1250000,
+        "random_seed": 34567,
+        "nframes": 1251,
+        "frame_dt_ns": 0.002,
+        "cell_vectors": [
+          [
+            72.589,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            58.517,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            58.883
+          ]
+        ]
+      }
+    ],
+    "K37L_H68G_T103L": [
+      {
+        "seed_index": 1,
+        "path": "04_md_simulations/K37L_H68G_T103L/K37L_H68G_T103L_400K_seed1.conf",
+        "dt_fs": 2.0,
+        "dcdfreq": 1000,
+        "steps": 1250000,
+        "random_seed": 12345,
+        "nframes": 1251,
+        "frame_dt_ns": 0.002,
+        "cell_vectors": [
+          [
+            72.589,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            58.517,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            58.883
+          ]
+        ]
+      },
+      {
+        "seed_index": 2,
+        "path": "04_md_simulations/K37L_H68G_T103L/K37L_H68G_T103L_400K_seed2.conf",
+        "dt_fs": 2.0,
+        "dcdfreq": 1000,
+        "steps": 1250000,
+        "random_seed": 23456,
+        "nframes": 1251,
+        "frame_dt_ns": 0.002,
+        "cell_vectors": [
+          [
+            72.589,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            58.517,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            58.883
+          ]
+        ]
+      },
+      {
+        "seed_index": 3,
+        "path": "04_md_simulations/K37L_H68G_T103L/K37L_H68G_T103L_400K_seed3.conf",
+        "dt_fs": 2.0,
+        "dcdfreq": 1000,
+        "steps": 1250000,
+        "random_seed": 34567,
+        "nframes": 1251,
+        "frame_dt_ns": 0.002,
+        "cell_vectors": [
+          [
+            72.589,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            58.517,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            58.883
+          ]
+        ]
+      }
+    ]
+  },
+  "system_order": [
+    "WT",
+    "K37L",
+    "T103L",
+    "K37L_T103L",
+    "K37L_H68G_T103L"
+  ],
+  "system_colors": {
+    "WT": "#d62728",
+    "K37L": "#1f77b4",
+    "T103L": "#ff7f0e",
+    "K37L_T103L": "#2ca02c",
+    "K37L_H68G_T103L": "#6a3d9a"
+  },
+  "main_window_ns_inclusive": [
+    1.75,
+    2.5
+  ],
+  "sensitivity_start_ns": [
+    0.0,
+    0.5,
+    1.0,
+    1.25,
+    1.5,
+    1.75,
+    2.0
+  ],
+  "sample_sd_ddof": 1,
+  "Q_reference": "Q uses each trajectory's own frame-0 heavy-atom native-contact network (4.5 A), not a shared WT reference. No explicit sequence-separation filter.",
+  "method_notes": [
+    "Q uses each trajectory's own frame-0 heavy-atom native-contact network (4.5 A), not a shared WT reference. No explicit sequence-separation filter.",
+    "RMSD: protein backbone fitted to its own DCD frame 0, after the analysis script's PBC wrapping. This plotter does not reprocess coordinates.",
+    "Regional Q: region-to-whole-protein contact retention from Q_ANK1..4; not an arithmetic average of individual residue Q_i.",
+    "Main window: all saved frames from 1.75 through 2.50 ns inclusive (875..1250, 376 frames at 0.002 ns/frame).",
+    "Temporal bands: frame-wise mean +/- sample SD across three seeds.",
+    "Summary error bars: temporal mean for each seed first, then mean +/- sample SD across those three seed means. Frames are not independent replicas.",
+    "Critical counts: calculated separately per seed from saved final-window Q_i; Q_i<0.60, initial contacts>=30, mask=0, residues 4..115.",
+    "Sensitivity windows were specified in advance; none is chosen based on which variant performs best. No significance tests or rankings are added.",
+    "Headers/cache tags and analysis source support reference/region provenance; no independent coordinate-level recalculation or DCD-header audit was performed.",
+    "A final-30% window does not by itself establish equilibration or experimental thermostability. The comparison remains descriptive with n=3."
+  ],
+  "warnings": [
+    "Initial cell vectors differ between configurations (WT versus mutants). This existing setup limitation is documented, not corrected or quantified here."
+  ],
+  "discrepancies": 0,
+  "plot_style": {
+    "panel": "#f2f2f2",
+    "grid": "#c7c7c7",
+    "time_figure_inches": [
+      11.5,
+      5.8
+    ],
+    "mean_linewidth": 0.85,
+    "PNG_dpi": 300
+  },
+  "outputs": [
+    "PRESENTAZIONE/immagini/04_confronto_tutti_mutanti_3seeds/regenerated/01_all_variants_Q_time.png",
+    "06_presentation/regenerated_matched_comparison/01_all_variants_Q_time.pdf",
+    "PRESENTAZIONE/immagini/04_confronto_tutti_mutanti_3seeds/regenerated/02_all_variants_Q_seeds.png",
+    "06_presentation/regenerated_matched_comparison/02_all_variants_Q_seeds.pdf",
+    "PRESENTAZIONE/immagini/04_confronto_tutti_mutanti_3seeds/regenerated/03_all_variants_RMSD_time.png",
+    "06_presentation/regenerated_matched_comparison/03_all_variants_RMSD_time.pdf",
+    "PRESENTAZIONE/immagini/04_confronto_tutti_mutanti_3seeds/regenerated/04_all_variants_RMSD_seeds.png",
+    "06_presentation/regenerated_matched_comparison/04_all_variants_RMSD_seeds.pdf",
+    "PRESENTAZIONE/immagini/04_confronto_tutti_mutanti_3seeds/regenerated/05_all_variants_Q_regions.png",
+    "06_presentation/regenerated_matched_comparison/05_all_variants_Q_regions.pdf",
+    "PRESENTAZIONE/immagini/04_confronto_tutti_mutanti_3seeds/regenerated/06_all_variants_critical_residues.png",
+    "06_presentation/regenerated_matched_comparison/06_all_variants_critical_residues.pdf",
+    "PRESENTAZIONE/immagini/04_confronto_tutti_mutanti_3seeds/regenerated/final_window_summary.csv",
+    "PRESENTAZIONE/immagini/04_confronto_tutti_mutanti_3seeds/regenerated/regional_q_summary.csv",
+    "PRESENTAZIONE/immagini/04_confronto_tutti_mutanti_3seeds/regenerated/critical_residue_counts.csv",
+    "PRESENTAZIONE/immagini/04_confronto_tutti_mutanti_3seeds/regenerated/window_sensitivity.csv",
+    "PRESENTAZIONE/immagini/04_confronto_tutti_mutanti_3seeds/regenerated/consistency_checks.csv",
+    "PRESENTAZIONE/immagini/04_confronto_tutti_mutanti_3seeds/regenerated/numerical_summary.txt"
+  ],
+  "visual_validation": "pending user inspection"
+}

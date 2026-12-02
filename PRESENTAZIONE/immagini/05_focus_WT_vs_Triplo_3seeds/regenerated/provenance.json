@@ -1,0 +1,393 @@
+{
+  "created_utc": "2026-11-30T21:42:38.209973+00:00",
+  "python": "3.12.3",
+  "numpy": "2.5.5",
+  "matplotlib": "3.11.2",
+  "source_sha256": {
+    "04_md_simulations/K37L_H68G_T103L/K37L_H68G_T103L_400K_seed1.conf": "37e07d10589abe9082f87628fc3c1d26c595ce2f318f33d9ae3cb009347de124",
+    "04_md_simulations/K37L_H68G_T103L/K37L_H68G_T103L_400K_seed2.conf": "c97b805608cbd8c820c02f6c666bc8760adf33b6624c86c2701b52f3f74bbde7",
+    "04_md_simulations/K37L_H68G_T103L/K37L_H68G_T103L_400K_seed3.conf": "b4345d559a793d2f2dfa3c3ef263b88001752a942d2b8a525a48b181b9137ef9",
+    "04_md_simulations/WT/wt_400K_seed1.conf": "f3320cc2b50fe33e88b142258bef41c4b656f50c17064871a22282bb08cc950e",
+    "04_md_simulations/WT/wt_400K_seed2.conf": "55961d1cab0f3c244e8b2fce2b98044c89d53f86fed18f24ba120bb462f379a1",
+    "04_md_simulations/WT/wt_400K_seed3.conf": "909b745a66bc7fdcc566b1ef24c2b78299e30838e0cdae5380eccc831f978a56",
+    "05_analysis/K37L_H68G_T103L_s1_observables.dat": "ef54ca40f810394a5d21accf00beb4cf1ba20b437319c8104d435397f60f6419",
+    "05_analysis/K37L_H68G_T103L_s1_q_per_residue.dat": "830b361bbc2d8ef1e7e863706fc98ab30e13960e7829f82cb5477b5746bc5ad4",
+    "05_analysis/K37L_H68G_T103L_s1_q_time.dat": "fbf805ff20bc5a87aa2dc6d7dc320608ae5553628b66d34bfd358118442971fe",
+    "05_analysis/K37L_H68G_T103L_s1_rmsf.dat": "86c5731dccaaea0306befe40dcd795f3b5e402e7a037ad72fd1000c086994cc6",
+    "05_analysis/K37L_H68G_T103L_s2_observables.dat": "292717817f81995c4627e7ba2b651dbabd29263b55990862cd086bc609ce4dd3",
+    "05_analysis/K37L_H68G_T103L_s2_q_per_residue.dat": "0779b597e70cce14b53d04bd7715cef1c85fcc1553312214d7f227c75146b11c",
+    "05_analysis/K37L_H68G_T103L_s2_q_time.dat": "d32613effdd404dc32293c18c7560f935ecd668d153184133494ef3a968ecb68",
+    "05_analysis/K37L_H68G_T103L_s2_rmsf.dat": "b88468d5e26ccffdc85267bb87f1db7240cfe47caae8def265fe4903028b045b",
+    "05_analysis/K37L_H68G_T103L_s3_observables.dat": "bb63156659d65a2f5c829520ae38790c33e9ab728a0f132f9fbdc61da88bb3f5",
+    "05_analysis/K37L_H68G_T103L_s3_q_per_residue.dat": "a95efd20f71c002827df1fbc20c473c1b7f10ed3948180279d22a0c40e063018",
+    "05_analysis/K37L_H68G_T103L_s3_q_time.dat": "9d49b673dcf9235282d62a63595067de31628280c4b3208d99b9869652b24215",
+    "05_analysis/K37L_H68G_T103L_s3_rmsf.dat": "952b9f619d7b10a910642db941621b1a1d1ad2b82560d1eb990077ffe0ac4b7f",
+    "05_analysis/WT_s1_observables.dat": "52c33494271245ed6af637df01d5e29aac1b4f328faf1309788c767047d25bff",
+    "05_analysis/WT_s1_q_per_residue.dat": "79dce48ad7496177d378a359af4e663ab1a1dcce0ade40fd1c1774d4f4111f6b",
+    "05_analysis/WT_s1_q_time.dat": "be9bce6f98e91f968beb61e721ca3adb0b6418a55f3a42aa9bff9c2daa124c95",
+    "05_analysis/WT_s1_rmsf.dat": "5e3336f0d3218993037221cce24f8836d197364aec5331fd922f8e9d8c59d6d0",
+    "05_analysis/WT_s2_observables.dat": "1273990f4cf0c1a42e6f91574ba57a791c973acfa4078611836589c9fbec888b",
+    "05_analysis/WT_s2_q_per_residue.dat": "d350c2e07be2b2dcc374ca068e641816dfafea74404e3dd9da1c3708f0b800fd",
+    "05_analysis/WT_s2_q_time.dat": "939016e117f312d8cfc3957dd00200d69e8e5d8e2de7250728922afa46b3ed83",
+    "05_analysis/WT_s2_rmsf.dat": "bd379b47b493430b6bbc0ae74de72facb27e6c212cd23bbed94ce110c8fa6b24",
+    "05_analysis/WT_s3_observables.dat": "3bce653c246648c39d00fac350418db301d393cbcc9b82fba991271053d209ef",
+    "05_analysis/WT_s3_q_per_residue.dat": "b2a4cfd7c2c6aeff92cfd7118f561ac8f3a1be23db657fd7a52598d161694c84",
+    "05_analysis/WT_s3_q_time.dat": "d99c38af0f406a480c81ad3a074fa76d6d4e31bc597fb938d9025662c3bd0f50",
+    "05_analysis/WT_s3_rmsf.dat": "d047fb5bd5ca721ffd136f92088b20e1e1c36602dc007bdca4828c7bfe23101f",
+    "05_analysis/helices_hbonds/K37L_H68G_T103L_s1_hbonds35_bb.dat": "1586b80d45aef4194df8440d375ba97a2bfef8eb8cd24b0d09778fb093836b2d",
+    "05_analysis/helices_hbonds/K37L_H68G_T103L_s1_hbonds35_prot.dat": "f2d06a93795f23f9d06d6355b6b31b8efac0ee509a59570ee505444b644a1f71",
+    "05_analysis/helices_hbonds/K37L_H68G_T103L_s1_helices_geom.dat": "e79a8866de3bc3d80765bd8f88d3471bcc604b1dfa9db9374cf166794e03feba",
+    "05_analysis/helices_hbonds/K37L_H68G_T103L_s1_stride_matrix.dat": "1b6a1ab4a1559290d9c7d6aac7307f27f2a3050e3d285f37eee08357fa124756",
+    "05_analysis/helices_hbonds/K37L_H68G_T103L_s2_hbonds35_bb.dat": "cb7d31c5f33bf93001e7ac9d609bf35e783ae90859e06925df399e306dc7d260",
+    "05_analysis/helices_hbonds/K37L_H68G_T103L_s2_hbonds35_prot.dat": "c76ff1c0dbbe523c2907cf481c53aaecc94b2e63deba04a862cc1af7eed4e950",
+    "05_analysis/helices_hbonds/K37L_H68G_T103L_s2_helices_geom.dat": "1397e76c7e792976cd3d64cf73a34da48697e08e7e805b160d874cb2397f7512",
+    "05_analysis/helices_hbonds/K37L_H68G_T103L_s2_stride_matrix.dat": "73fd4a9184f4d76a210cf162bd8b44906b8713d57f4292749a95add8200b0398",
+    "05_analysis/helices_hbonds/K37L_H68G_T103L_s3_hbonds35_bb.dat": "2aec1bb729bdc985312d8526bc324e14a9787b109d9a36bd90f3102add076139",
+    "05_analysis/helices_hbonds/K37L_H68G_T103L_s3_hbonds35_prot.dat": "8931b85b4a1fbe3e31d82c731fad6fd436d9c72ff521cbf48e988b89fe2a89f8",
+    "05_analysis/helices_hbonds/K37L_H68G_T103L_s3_helices_geom.dat": "0b40b0cf44dc1439a51071893b6b15d8d9b92bd3122b1d074c9635b4498523cb",
+    "05_analysis/helices_hbonds/K37L_H68G_T103L_s3_stride_matrix.dat": "b8af4d6e24cc5b9333ea98035cddf996fd34db7fb03e0cd764ca498204d9c1cc",
+    "05_analysis/helices_hbonds/WT_s1_hbonds35_bb.dat": "f68b7f2170819869926d8fcdfc9f42f2efdfb2dc62dfb9754afd48ec11996e1e",
+    "05_analysis/helices_hbonds/WT_s1_hbonds35_prot.dat": "316f810a2d256d27b0eab7f07be925d8452b16e039ee6aca1eeba51c4268b6f4",
+    "05_analysis/helices_hbonds/WT_s1_helices_geom.dat": "26301e66f96444a129c1ce4fc06bd8b3e76b4b65bc07dfd72ebd0f59595a02ae",
+    "05_analysis/helices_hbonds/WT_s1_stride_matrix.dat": "2192ef18e5bfbd0aac58f06d758130dcb02fbd12c270bfb400c524953f396015",
+    "05_analysis/helices_hbonds/WT_s2_hbonds35_bb.dat": "f7fc79603bffdad9371989a3aad6559e582193e89d5ea8ee4bd9c4b1635bd451",
+    "05_analysis/helices_hbonds/WT_s2_hbonds35_prot.dat": "52c117fbf84abd34ee29205ab8ed8ac91b925b17717f819e4c420b97da9d7723",
+    "05_analysis/helices_hbonds/WT_s2_helices_geom.dat": "79ddaf686099a328bbebc42c35ecc836b8ab08c462a46df6c193fa5af1c59ea7",
+    "05_analysis/helices_hbonds/WT_s2_stride_matrix.dat": "9b347d9a571234a1d7b2a84c22f069071240ee75af8b70ac231a6f2f3d4f2fd8",
+    "05_analysis/helices_hbonds/WT_s3_hbonds35_bb.dat": "f8ed2e2a53bcf9080cb8fb490a0399794618b3ee7a5a818e19e91bcd04926585",
+    "05_analysis/helices_hbonds/WT_s3_hbonds35_prot.dat": "a93916e69c161efb4233726a8b1f8070a7b82cc3c94516c618fe9dc624adfc12",
+    "05_analysis/helices_hbonds/WT_s3_helices_geom.dat": "a3471e1dcfa7557ef50a4bd3490875db9b359d43036b0f73df24260776efad05",
+    "05_analysis/helices_hbonds/WT_s3_stride_matrix.dat": "27fee750598604859ca2882f325a34df104e39fd4bc233cfc70c95444a839a64",
+    "PRESENTAZIONE/immagini/04_confronto_tutti_mutanti_3seeds/regenerated/final_window_summary.csv": "89f96de4eafbe06290c7004594a16c3b799206013d4576124c03e1349654bdd3",
+    "PRESENTAZIONE/supporto_tabelle/02_tabella_confronto_1vs1_WT_vs_Triplo.txt": "0ecae3c45b416af812b32fa56e6d540d4c046f609ce638d5b119037b5f554dfa",
+    "PRESENTAZIONE/supporto_tabelle/03_tabella_hbonds_e_7_eliche_H1_H7.txt": "460e68af9a35bd0a702377856c63beb587494c2cf30066c4fcf9dde3052f57a1",
+    "scripts/03_analyze_wt_baseline.tcl": "7b238a78ecb541f242f0214aed8222d05bfe885e5e9ba8741cbf5f79d095e945",
+    "scripts/09_analyze_matched_validation.tcl": "1f65caf0bf6fc2317c2ac5c18c81c9e417f0217a4aa6a4e53e7fe2fd97b1a59a",
+    "scripts/10_plot_final_validation_bekker.py": "09dff62cbfe47a9d45b4313b57cdb800d5f8c15530d8b077e8bb8f4935e36068",
+    "scripts/11_compare_wt_vs_triple_for_prof.py": "de8348af6378e77cf89579274fdef59a3a95f9fb7ff6ae8c557014f562a73807",
+    "scripts/12_analyze_hbonds_and_helices.tcl": "d625cc5271867c0c95e9534d85c1a25113fb5fe43925725829bdca26eece0a97",
+    "scripts/12_plot_hbonds_and_helices.py": "8e0308713742ca99849a0245f8cb991c23128ba1f0086ac2bb571319ca087b6f",
+    "scripts/VMDextensions.tcl": "39ef8e0f48fb43d85d4933a25abe62f6a52844f1164b4104c6f83bcd0b6a1576",
+    "scripts/ale_multiseed/multiseed_common.py": "9962f662e57d3cfc08f8ec0af198bbde5aa32d755d75e52f6e411fbe7e66d2e0",
+    "scripts/plot_matched_presentation.py": "ff3fda6044d9db2bc4c7a1d89e696c6ccbdca6405b0db28d57dd1027953a5b81",
+    "scripts/plot_wt_presentation.py": "13db7cb5f4042c7bba236bfaf4ce2bb74094b55863976b7030c07d949cd65095",
+    "scripts/plot_wt_triple_presentation.py": "4cbf8597bd2b836f116b996bbffccf03fce09fdf3b4f1cfff8c0cecb18783655"
+  },
+  "configurations": {
+    "WT": [
+      {
+        "seed_index": 1,
+        "path": "04_md_simulations/WT/wt_400K_seed1.conf",
+        "dt_fs": 2.0,
+        "dcdfreq": 1000,
+        "steps": 1250000,
+        "random_seed": 12345,
+        "nframes": 1251,
+        "frame_dt_ns": 0.002,
+        "cell_vectors": [
+          [
+            71.84,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            58.972,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            54.84
+          ]
+        ]
+      },
+      {
+        "seed_index": 2,
+        "path": "04_md_simulations/WT/wt_400K_seed2.conf",
+        "dt_fs": 2.0,
+        "dcdfreq": 1000,
+        "steps": 1250000,
+        "random_seed": 23456,
+        "nframes": 1251,
+        "frame_dt_ns": 0.002,
+        "cell_vectors": [
+          [
+            71.84,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            58.972,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            54.84
+          ]
+        ]
+      },
+      {
+        "seed_index": 3,
+        "path": "04_md_simulations/WT/wt_400K_seed3.conf",
+        "dt_fs": 2.0,
+        "dcdfreq": 1000,
+        "steps": 1250000,
+        "random_seed": 34567,
+        "nframes": 1251,
+        "frame_dt_ns": 0.002,
+        "cell_vectors": [
+          [
+            71.84,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            58.972,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            54.84
+          ]
+        ]
+      }
+    ],
+    "K37L_H68G_T103L": [
+      {
+        "seed_index": 1,
+        "path": "04_md_simulations/K37L_H68G_T103L/K37L_H68G_T103L_400K_seed1.conf",
+        "dt_fs": 2.0,
+        "dcdfreq": 1000,
+        "steps": 1250000,
+        "random_seed": 12345,
+        "nframes": 1251,
+        "frame_dt_ns": 0.002,
+        "cell_vectors": [
+          [
+            72.589,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            58.517,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            58.883
+          ]
+        ]
+      },
+      {
+        "seed_index": 2,
+        "path": "04_md_simulations/K37L_H68G_T103L/K37L_H68G_T103L_400K_seed2.conf",
+        "dt_fs": 2.0,
+        "dcdfreq": 1000,
+        "steps": 1250000,
+        "random_seed": 23456,
+        "nframes": 1251,
+        "frame_dt_ns": 0.002,
+        "cell_vectors": [
+          [
+            72.589,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            58.517,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            58.883
+          ]
+        ]
+      },
+      {
+        "seed_index": 3,
+        "path": "04_md_simulations/K37L_H68G_T103L/K37L_H68G_T103L_400K_seed3.conf",
+        "dt_fs": 2.0,
+        "dcdfreq": 1000,
+        "steps": 1250000,
+        "random_seed": 34567,
+        "nframes": 1251,
+        "frame_dt_ns": 0.002,
+        "cell_vectors": [
+          [
+            72.589,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            58.517,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            58.883
+          ]
+        ]
+      }
+    ]
+  },
+  "methods": [
+    "RMSF: full trajectories (0–2.50 ns). Qᵢ: final 30% (1.75–2.50 ns). Mean ± inter-seed SD, n = 3.",
+    "Qᵢ uses each trajectory's own initial contact network, not a shared WT network; ΔQᵢ compares retention fractions, not identical contact pairs.",
+    "Reference contacts: protein heavy atoms, cutoff 4.5 A, VMD measure contacts; no explicit sequence-separation filter in the wrappers.",
+    "After global backbone alignment, relative to each trajectory's own initial structure; no independent fit of the mask.",
+    "Mask: original 24 residue positions from the analysis Tcl, checked against every saved residue-mask column. Structural preservation does not prove binding function.",
+    "Helical persistence: for each seed, average the existing native-helix STRIDE-H residue fractions over frames 875..1250, then compute inter-seed mean and sample SD.",
+    "Use all-frame helices_geom H fractions, not the every-two-frame STRIDE matrix as a substitute. Codes for G/I are not counted as alpha-helix.",
+    "H-bonds: only *_hbonds35_prot.dat and *_hbonds35_bb.dat; -dist 3.5 -ang 30 -polar yes -type unique, as in analysis 12. The 30-degree cutoff is deviation from linearity.",
+    "Backbone H-bonds use protein and backbone across the whole protein, not a selection restricted to the seven native helices.",
+    "Critical scaffold count is calculated separately for each seed: mean Q_i<0.60, initial contacts>=30, mask=0, residues 4..115.",
+    "Rg preserves the original VMD measure rgyr without mass weighting; SASA preserves the original protein selection and 1.4 A probe.",
+    "All summary values use the final 1.75..2.50 ns window. Only the local RMSF profiles use full 0..2.50 ns trajectories.",
+    "Error bars/bands are sample SD across three independent seed-derived values (ddof=1), not confidence intervals. No temporal or residue smoothing.",
+    "All differences are descriptive. No per-residue hypothesis tests are performed. Historical unadjusted Welch p-values are not carried forward because this script does not independently reverify them; no significance claims are made.",
+    "Relative percent change = 100*(Triple-WT)/WT. For fractions, percentage-point difference = 100*(Triple-WT); for values already in %, it equals Triple-WT. Percentage points are not relative percentage changes.",
+    "Source/header/cache checks do not constitute an independent coordinate-level recalculation or a fresh DCD-header audit. The final window alone does not establish equilibration or experimental thermostability."
+  ],
+  "functional_mask_residues": [
+    4,
+    5,
+    7,
+    8,
+    9,
+    11,
+    12,
+    14,
+    16,
+    17,
+    34,
+    36,
+    41,
+    44,
+    45,
+    47,
+    66,
+    67,
+    69,
+    77,
+    78,
+    80,
+    99,
+    100
+  ],
+  "regions": [
+    [
+      "N-terminal region",
+      1,
+      27,
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    [
+      "Ankyrin repeat 1",
+      28,
+      60,
+      [
+        1.0,
+        0.0,
+        0.0
+      ]
+    ],
+    [
+      "Ankyrin repeat 2",
+      61,
+      93,
+      [
+        0.0,
+        1.0,
+        0.0
+      ]
+    ],
+    [
+      "C-terminal region",
+      94,
+      118,
+      [
+        0.65,
+        0.0,
+        0.65
+      ]
+    ]
+  ],
+  "region_alpha": 0.12,
+  "helices": [
+    [
+      "H1",
+      3,
+      12
+    ],
+    [
+      "H2",
+      15,
+      23
+    ],
+    [
+      "H3",
+      39,
+      44
+    ],
+    [
+      "H4",
+      49,
+      57
+    ],
+    [
+      "H5",
+      71,
+      77
+    ],
+    [
+      "H6",
+      82,
+      89
+    ],
+    [
+      "H7",
+      112,
+      117
+    ]
+  ],
+  "system_colors": {
+    "WT": "#d62728",
+    "K37L_H68G_T103L": "#6a3d9a"
+  },
+  "sample_sd_ddof": 1,
+  "warnings": [
+    "Existing WT/triple initial cell vectors differ; no setup change or new effect estimate is made."
+  ],
+  "discrepancies": 0,
+  "outputs": [
+    "PRESENTAZIONE/immagini/05_focus_WT_vs_Triplo_3seeds/regenerated/01_WT_vs_triple_local_analysis.png",
+    "PRESENTAZIONE/immagini/05_focus_WT_vs_Triplo_3seeds/regenerated/01_WT_vs_triple_local_analysis.pdf",
+    "06_presentation/regenerated_wt_triple/01_WT_vs_triple_local_analysis.pdf",
+    "PRESENTAZIONE/immagini/05_focus_WT_vs_Triplo_3seeds/regenerated/02_WT_vs_triple_helical_persistence.png",
+    "PRESENTAZIONE/immagini/05_focus_WT_vs_Triplo_3seeds/regenerated/02_WT_vs_triple_helical_persistence.pdf",
+    "06_presentation/regenerated_wt_triple/02_WT_vs_triple_helical_persistence.pdf",
+    "PRESENTAZIONE/immagini/05_focus_WT_vs_Triplo_3seeds/regenerated/03_WT_vs_triple_functional_mask_RMSD.png",
+    "PRESENTAZIONE/immagini/05_focus_WT_vs_Triplo_3seeds/regenerated/03_WT_vs_triple_functional_mask_RMSD.pdf",
+    "06_presentation/regenerated_wt_triple/03_WT_vs_triple_functional_mask_RMSD.pdf",
+    "PRESENTAZIONE/immagini/05_focus_WT_vs_Triplo_3seeds/regenerated/supporting_summary.csv",
+    "PRESENTAZIONE/immagini/05_focus_WT_vs_Triplo_3seeds/regenerated/supporting_summary.md",
+    "PRESENTAZIONE/immagini/05_focus_WT_vs_Triplo_3seeds/regenerated/consistency_checks.csv"
+  ],
+  "pvalues_retained": false,
+  "visual_validation": "pending user inspection"
+}

@@ -155,3 +155,167 @@ Dall'esecuzione di [`scripts/07_run_foldx_buildmodel.py`](file:///home/olly/UNI/
 - `conteggi_critici.txt` riporta WT 19.667 ± 0.577, mentre i mutanti n=1 hanno SD NA. Il CSV H-bond riporta WT 44.48404255, SD campionaria 0.3565913173 e varianza 0.1271573676; i campi SD/varianza dei mutanti n=1 sono vuoti. Sono valori letti dagli output, non un ricalcolo indipendente.
 - Versioni effettive registrate nella provenienza: Python 3.12.3, NumPy 2.5.5, Matplotlib 3.11.2. Stato Git esatto ancora pendente. Nessuna inferenza definitiva WT–mutanti o certificazione di equilibrazione derivata da questo controllo.
 - Su richiesta di Alessia, test e README aggiuntivo esclusi dal pacchetto operativo: il sorgente dei test risulta già assente e il README è stato rimosso. Conservati script, controlli degli input e tutti i risultati; solo le intestazioni del codice sono state aggiornate per togliere i rimandi al README. Il riferimento per le slide è `06_presentation/ale_multiseed/`, senza necessità di rigenerare i PDF per questa pulizia.
+
+## 6. Audit dei grafici pilota WT per le slide (30 Novembre 2026)
+
+- Le tabelle correnti in `02_wt_baseline/` hanno Q(0)=1 e RMSD(0)=0;
+  `scripts/03_analyze_wt_baseline.tcl` carica PSF+DCD e usa il primo frame DCD
+  di ciascuna temperatura come riferimento. La prosa del report che descrive
+  Q≈0.825 al primo frame DCD appartiene a una definizione precedente: non usarla
+  per interpretare le tabelle correnti senza chiarire la provenienza.
+- Dai `.conf`: 2 fs × 1000 step = 0.002 ns/frame. Le tabelle terminano ai frame
+  750/1250, coerenti con 1.5/2.5 ns relative al frame 0. I DCD pilota originali
+  non sono disponibili in questo checkout; la verifica indipendente di header,
+  timestamp assoluti e coordinate non è stata effettuata. Le traiettorie WT
+  multi-seed successive non sono sostituti dei piloti.
+- Il Tcl corrente usa 1–27/28–60/61–93/94–118, ma l'header delle Q temporali non
+  specifica i confini e `unstable_residues_report.txt` conserva ANK1=1–34 ecc.
+  Non basta cambiare la legenda per certificare le Q regionali: previsto
+  ricalcolo mirato solo recuperando gli originali.
+- Nel file Qᵢ attuale: K37=0.4000, H68=0.7742, T103=0.6271. Evidenziare tutti
+  come **siti scelti per mutazione**, non tutti come residui sotto 0.60.
+  L'RMSF disponibile copre le due traiettorie complete di durata diversa;
+  impossibile ottenere un RMSF time-matched dai soli valori aggregati.
+- Creati script separati e istruzioni per quattro grafici dai dati salvati più
+  un quinto condizionato alla verifica regionale. Nessuna esecuzione o nuova
+  figura prodotta dall'assistente. Dettagli e limiti in `STATUS/SESSION3.md` e
+  `PRESENTAZIONE/immagini/02_wt_baseline/regenerated/README.md`.
+
+## 7. Preparazione dei grafici matched MD, cinque sistemi (30 Novembre 2026)
+
+- Nei file `05_analysis/` sono presenti tre seed per tutti i cinque sistemi
+  richiesti. Le due tabelle riepilogative correnti riportano n=3 anche per i
+  mutanti: non applicare ai nuovi dati le vecchie note storiche relative a n=1.
+- I Q matched hanno 11 colonne e le tabelle Qᵢ il tag
+  `Yang1998_Frame0_DCD`; il Tcl `09` associa Q_ANK1..4 ai confini Yang
+  1–27/28–60/61–93/94–118. Questo è distinto dalle Q regionali pilota escluse.
+- Preparato un plotter separato per sei figure e sensibilità su sette finestre
+  prespecificate, senza scegliere la finestra in base alla variante vincente.
+  La verifica delle aggregazioni rispetto alle tabelle salvate sarà eseguita
+  dall'utente, tramite `--check-only`; non sono nuovi risultati già calcolati.
+- Metodi e limiti: Q riferito alla rete iniziale di ciascuna traiettoria,
+  SD campionaria fra seed, conteggi critici per seed con soglia stretta 0.60,
+  esclusione maschera/terminali e almeno 30 contatti. Dettagli in
+  `STATUS/SESSION4.md`. Nessuna esecuzione o nuova figura prodotta dall'assistente.
+
+## 8. Definizioni per il focus WT–triplo finale (30 Novembre 2026)
+
+- Dal Tcl `09`: il backbone della maschera funzionale (24 residui) viene misurato
+  **dopo fit del backbone globale**, rispetto al proprio frame iniziale; non
+  viene eseguito un fit indipendente sulla maschera.
+- Dal Tcl `12`: persistenza H1–H7 = frazione di residui del segmento nativo in
+  STRIDE `H`, mediata nel tempo. I file `helices_geom` coprono ogni frame; la
+  matrice STRIDE ogni due frame va usata come controllo, non come sostituto
+  dei dati completi. H6 va conservata anche se il risultato non è favorevole.
+- Gli H-bond finali usano esclusivamente i file `hbonds35_*` (3.5 Å, 30°,
+  polar/unique). I conteggi backbone riguardano tutto il backbone proteico,
+  non soltanto le sette eliche native.
+- Il vecchio report scrive `100×ΔQ` con `%`: si tratta di punti percentuali,
+  diversi dalla variazione relativa `100×ΔQ/Q_WT`. Predisposta una nuova tabella
+  che li distingua, lasciando intatti i report originali.
+- Preparati tre grafici separati e riepilogo descrittivo; nessun nuovo test
+  residuo-per-residuo né riuso di p-value non verificati. Esecuzione e verifica
+  dei nuovi output restano all'utente. Dettagli in `STATUS/SESSION5.md`.
+
+## 9. Provenienza della cella nella figura VMD del box WT (1 dicembre 2026)
+
+- Per la nuova figura del box iniziale, i `.conf` WT specificano
+  **71.840 × 58.972 × 54.840 Å**, centro **(7.735, −8.087, 86.003) Å**.
+  Il `CRYST1` di `01_structures/2myo_wb_ionized.pdb` riporta invece
+  71.843 × 58.976 × 54.879 Å; `01_structures/pbc_box_params.txt` riporta il centro
+  (7.713, −8.094, 86.015) Å. Sono piccole differenze nei file letti,
+  non una nuova misura della cella NPT né una spiegazione della loro origine.
+- `viz_02_solvated_box.tcl` segue esplicitamente vettori e centro dei `.conf`:
+  il bordo non viene più centrato implicitamente sul bounding box degli atomi.
+  Sono modificati soltanto metadati VMD in memoria e rappresentazioni grafiche;
+  nessun input strutturale o di simulazione è stato riscritto.
+- Preparati colori coerenti con `viz_01`, acqua molto trasparente e istruzioni
+  di rendering; esecuzione e QC della nuova figura restano all'utente.
+  Dettagli in `STATUS/SESSION6.md`.
+- Prima esecuzione dell'utente: allestimento e conteggi passati, ma `magick`
+  non è raggiungibile dalla sessione VMD Windows. Al controllo dei file è presente
+  il solo `.dat` della scena: non attribuire ancora l'intero problema alla sola
+  conversione PNG e non considerare il rendering concluso senza un'immagine.
+  Comando Tachyon configurato e formati del renderer incorporato da acquisire.
+
+## 10. Provenienza delle nuove viste statiche delle mutazioni (1 dicembre 2026)
+
+- Sono presenti tutte e tre le coppie FoldX singole con il rispettivo matched WT
+  in `03_mutations/final_models_pdb/`; non è necessario illustrare K37L, H68G
+  e T103L usando obbligatoriamente il triplo.
+- Il vecchio `viz_04_mutations_zoom.tcl` sovrappone WT/triplo senza fit esplicito
+  e descrive come conclusioni «sigillo del core», «rilassamento del turn» e
+  «riempimento della cavità». Il nuovo script separato non ripete tali
+  attribuzioni: visualizza sostituzioni effettive e prepara misure geometriche,
+  non prove di stabilizzazione.
+- Identità ILE50/LEU51/PHE53 confermate dai record ATOM; la semplice presenza
+  nell'elenco manuale del vecchio script non dimostra vicinanza a 37.
+  Nel nuovo script le distanze vengono misurate a runtime in entrambe le
+  strutture e i residui fuori cutoff sono segnalati come contesto richiesto.
+  Non sono ancora disponibili nuove misure eseguite dall'utente.
+- La nuova palette richiesta blu/rosso/verde/viola è esplicitamente distinta
+  da quella precedente. Nessun colore RGB, input strutturale o vecchio
+  visualizzatore è stato modificato.
+- Preparati sei export PNG con TachyonInternal e Tk, senza dipendenza da
+  ImageMagick; disponibilità/runtime e resa delle immagini restano da validare.
+  Dettagli e limiti in `STATUS/SESSION7.md`.
+- Primo tentativo dell'utente: VMD importa il target FoldX `LYS37/N` come `X`
+  in assenza delle colonne elemento; l'allestimento si interrompe prima delle
+  misure/esportazioni. Preparata assegnazione esplicita dei soli elementi mancanti
+  C/N/O dopo verifica dell'identità atomica, con tracciamento e coordinate
+  invariate. Non equivale a modificare la chimica dei modelli o gli input.
+  Il fallback di risoluzione dichiarato da questa build è 1194 × 883;
+  la nuova correzione e i rendering devono ancora essere eseguiti dall'utente.
+
+## 11. Contesto effettivo di K37 e semplificazione delle figure (2 dicembre 2026)
+
+- Gli output della versione `mutations_matched_pairs` sono ora presenti:
+  provenienza per tutte le coppie singole, assegnazioni X->C/N/O e distanze
+  statiche. Questo aggiorna lo stato pendente delle voci precedenti, senza
+  costituire una nuova esecuzione dell'assistente.
+- Dal CSV `local_environment.csv`, minime distanze heavy-atom da 37:
+  ILE50 **9.316/9.316 Å**, LEU51 **9.338/8.106 Å**, PHE53 **11.593/11.459 Å**
+  rispettivamente WT/K37L. Sono valori arrotondati dagli output salvati.
+  I tre residui non sono vicini entro 5 Å in questi modelli: le vecchie frasi
+  «sigilla il core ILE50/LEU51/PHE53» non sono sostenute da tale geometria.
+  Non estrapolare questo controllo statico a occupazioni o energie MD.
+- Per rendere interpretabile una sostituzione, i gruppi peptidici e tutti i
+  bastoncini nel raggio non sono sempre necessari: preparata una vista distinta
+  side chain+CA con massimo due vicini selezionati geometricamente, mentre
+  HIS68/GLY68 conserva il backbone esplicito in entrambi i modelli.
+- Nuovo script indipendente `viz_04_mutations_report_simple.tcl`: miniatura
+  regionale, confronti locali neutri, didascalie esterne nelle tavole SVG.
+  Nuovo rendering e layout ancora da eseguire/validare dall'utente.
+  Dettagli in `STATUS/SESSION8.md`.
+- Il successivo tentativo di export si interrompe sul controllo troppo rigido
+  della viewport, non su un problema dei modelli. Su richiesta dell'utente
+  preparata una versione distinta `viz_04_mutations_like_report.tcl`, senza
+  blocco delle dimensioni finestra né impaginazione SVG: stile originale,
+  camera condivisa e sei PNG in una cartella nuova per ogni export.
+  Compatibilità e resa devono ancora essere verificate dall'utente.
+- Il primo avvio della versione `like_report` completa i tre fit e poi fallisce
+  nella fase di camera. Corretta la stessa versione usando la vista nativa VMD,
+  senza calcoli angolari; il recupero può riutilizzare i modelli già caricati
+  senza un nuovo fit. Non è stato identificato dal solo log il dettaglio
+   matematico dell'errore; nessuna conclusione sulle strutture deriva da questo
+   problema grafico. Correzione e nuovo export da validare dall'utente.
+
+## 12. Provenienza dei pannelli Q matched separati (2 dicembre 2026)
+
+- Dall'ispezione del composito `fig9_matched_q_time_and_repeats` e del relativo
+  plotter originale: i pannelli A/B/C rappresentano WT, K37L, T103L, doppio e
+  triplo, tutti a 400 K, con tre seed. Il riferimento WT 300/400 K è soltanto
+  grafico e non autorizza ad aggiungere una curva a 300 K al confronto matched.
+- A/B usano media e SD campionaria inter-seed per frame; C usa prima la media
+  temporale per seed sui frame 875–1250 (1.75–2.50 ns), poi media e SD dei tre
+  valori. Sono quantità statistiche diverse, da conservare nei grafici separati.
+- Preparato `scripts/plot_matched_q_panels.py` con riuso dei soli helper puri
+  originali, confronto del report e controllo degli artisti Matplotlib.
+  Nessun nuovo aggregato/render eseguito dall'assistente; verifica numerica
+   e visiva degli export ancora da eseguire dall'utente (`STATUS/SESSION9.md`).
+- Aggiornamento successivo: i tre export e l'audit dell'utente sono ora
+  presenti (160 controlli salvati tutti PASS). Preparata nello stesso script
+  la revisione del solo grafico chimico con barre che terminano alla media,
+  error bar nere ±SD e asse y da zero. Confronto esatto con il CSV originale
+  e hash dei grafici temporali predisposti; questa revisione è ancora da
+  eseguire/validare dall'utente e non introduce nuovi risultati scientifici.

@@ -1,0 +1,24 @@
+{
+  "status": "six_figures_exported_visual_review_pending",
+  "files": [
+    "PRESENTAZIONE/immagini/04_confronto_tutti_mutanti_3seeds/regenerated/01_all_variants_Q_time.png",
+    "06_presentation/regenerated_matched_comparison/01_all_variants_Q_time.pdf",
+    "PRESENTAZIONE/immagini/04_confronto_tutti_mutanti_3seeds/regenerated/02_all_variants_Q_seeds.png",
+    "06_presentation/regenerated_matched_comparison/02_all_variants_Q_seeds.pdf",
+    "PRESENTAZIONE/immagini/04_confronto_tutti_mutanti_3seeds/regenerated/03_all_variants_RMSD_time.png",
+    "06_presentation/regenerated_matched_comparison/03_all_variants_RMSD_time.pdf",
+    "PRESENTAZIONE/immagini/04_confronto_tutti_mutanti_3seeds/regenerated/04_all_variants_RMSD_seeds.png",
+    "06_presentation/regenerated_matched_comparison/04_all_variants_RMSD_seeds.pdf",
+    "PRESENTAZIONE/immagini/04_confronto_tutti_mutanti_3seeds/regenerated/05_all_variants_Q_regions.png",
+    "06_presentation/regenerated_matched_comparison/05_all_variants_Q_regions.pdf",
+    "PRESENTAZIONE/immagini/04_confronto_tutti_mutanti_3seeds/regenerated/06_all_variants_critical_residues.png",
+    "06_presentation/regenerated_matched_comparison/06_all_variants_critical_residues.pdf",
+    "PRESENTAZIONE/immagini/04_confronto_tutti_mutanti_3seeds/regenerated/final_window_summary.csv",
+    "PRESENTAZIONE/immagini/04_confronto_tutti_mutanti_3seeds/regenerated/regional_q_summary.csv",
+    "PRESENTAZIONE/immagini/04_confronto_tutti_mutanti_3seeds/regenerated/critical_residue_counts.csv",
+    "PRESENTAZIONE/immagini/04_confronto_tutti_mutanti_3seeds/regenerated/window_sensitivity.csv",
+    "PRESENTAZIONE/immagini/04_confronto_tutti_mutanti_3seeds/regenerated/consistency_checks.csv",
+    "PRESENTAZIONE/immagini/04_confronto_tutti_mutanti_3seeds/regenerated/numerical_summary.txt",
+    "PRESENTAZIONE/immagini/04_confronto_tutti_mutanti_3seeds/regenerated/provenance.json"
+  ]
+}

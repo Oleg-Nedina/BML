@@ -1,0 +1,76 @@
+MATCHED MD PRESENTATION SUMMARY — 400 K
+Final 30% (1.75–2.50 ns), n = 3 per system
+Sample SD across seeds (ddof=1), not a confidence interval.
+Double: K37L + T103L; Triple: K37L + H68G + T103L
+
+Q uses each trajectory's own frame-0 heavy-atom native-contact network (4.5 A), not a shared WT reference. No explicit sequence-separation filter.
+RMSD: protein backbone fitted to its own DCD frame 0, after the analysis script's PBC wrapping. This plotter does not reprocess coordinates.
+Regional Q: region-to-whole-protein contact retention from Q_ANK1..4; not an arithmetic average of individual residue Q_i.
+Main window: all saved frames from 1.75 through 2.50 ns inclusive (875..1250, 376 frames at 0.002 ns/frame).
+Temporal bands: frame-wise mean +/- sample SD across three seeds.
+Summary error bars: temporal mean for each seed first, then mean +/- sample SD across those three seed means. Frames are not independent replicas.
+Critical counts: calculated separately per seed from saved final-window Q_i; Q_i<0.60, initial contacts>=30, mask=0, residues 4..115.
+Sensitivity windows were specified in advance; none is chosen based on which variant performs best. No significance tests or rankings are added.
+Headers/cache tags and analysis source support reference/region provenance; no independent coordinate-level recalculation or DCD-header audit was performed.
+A final-30% window does not by itself establish equilibration or experimental thermostability. The comparison remains descriptive with n=3.
+
+WT [WT]
+  Backbone RMSD: s1=5.25, s2=3.68, s3=5.18; 4.70 ± 0.88 [angstrom]
+  Q all-all: s1=0.7521, s2=0.7578, s3=0.7589; 0.7563 ± 0.0036 [dimensionless]
+  Q hydrophilic-all: s1=0.7337, s2=0.7371, s3=0.7340; 0.7349 ± 0.0019 [dimensionless]
+  Q hydrophobic-small: s1=0.6992, s2=0.7030, s3=0.7159; 0.7060 ± 0.0088 [dimensionless]
+  Critical scaffold residues: seeds [20, 20, 19]; 19.667 ± 0.577
+
+K37L [K37L]
+  Backbone RMSD: s1=4.14, s2=5.42, s3=3.76; 4.44 ± 0.87 [angstrom]
+  Q all-all: s1=0.7769, s2=0.7654, s3=0.7836; 0.7753 ± 0.0092 [dimensionless]
+  Q hydrophilic-all: s1=0.7517, s2=0.7433, s3=0.7567; 0.7506 ± 0.0068 [dimensionless]
+  Q hydrophobic-small: s1=0.7284, s2=0.7080, s3=0.7518; 0.7294 ± 0.0219 [dimensionless]
+  Critical scaffold residues: seeds [12, 20, 11]; 14.333 ± 4.933
+
+T103L [T103L]
+  Backbone RMSD: s1=3.70, s2=3.93, s3=4.72; 4.12 ± 0.54 [angstrom]
+  Q all-all: s1=0.7635, s2=0.7668, s3=0.7722; 0.7675 ± 0.0044 [dimensionless]
+  Q hydrophilic-all: s1=0.7407, s2=0.7406, s3=0.7481; 0.7432 ± 0.0043 [dimensionless]
+  Q hydrophobic-small: s1=0.7142, s2=0.7021, s3=0.7308; 0.7157 ± 0.0144 [dimensionless]
+  Critical scaffold residues: seeds [17, 18, 15]; 16.667 ± 1.528
+
+Double [K37L_T103L]
+  Backbone RMSD: s1=6.44, s2=3.75, s3=2.72; 4.30 ± 1.92 [angstrom]
+  Q all-all: s1=0.7743, s2=0.7738, s3=0.8004; 0.7828 ± 0.0152 [dimensionless]
+  Q hydrophilic-all: s1=0.7581, s2=0.7507, s3=0.7792; 0.7627 ± 0.0148 [dimensionless]
+  Q hydrophobic-small: s1=0.7019, s2=0.7255, s3=0.7411; 0.7228 ± 0.0197 [dimensionless]
+  Critical scaffold residues: seeds [18, 16, 10]; 14.667 ± 4.163
+
+Triple [K37L_H68G_T103L]
+  Backbone RMSD: s1=3.30, s2=4.07, s3=4.14; 3.84 ± 0.47 [angstrom]
+  Q all-all: s1=0.7786, s2=0.7765, s3=0.7780; 0.7777 ± 0.0011 [dimensionless]
+  Q hydrophilic-all: s1=0.7563, s2=0.7525, s3=0.7582; 0.7557 ± 0.0029 [dimensionless]
+  Q hydrophobic-small: s1=0.7156, s2=0.7282, s3=0.7202; 0.7213 ± 0.0064 [dimensionless]
+  Critical scaffold residues: seeds [11, 14, 16]; 13.667 ± 2.517
+
+INPUT CONFIGURATIONS
+WT s1: RNG=12345; 04_md_simulations/WT/wt_400K_seed1.conf; dt=2.0 fs; dcdfreq=1000; cell vectors=[[71.84, 0.0, 0.0], [0.0, 58.972, 0.0], [0.0, 0.0, 54.84]]
+WT s2: RNG=23456; 04_md_simulations/WT/wt_400K_seed2.conf; dt=2.0 fs; dcdfreq=1000; cell vectors=[[71.84, 0.0, 0.0], [0.0, 58.972, 0.0], [0.0, 0.0, 54.84]]
+WT s3: RNG=34567; 04_md_simulations/WT/wt_400K_seed3.conf; dt=2.0 fs; dcdfreq=1000; cell vectors=[[71.84, 0.0, 0.0], [0.0, 58.972, 0.0], [0.0, 0.0, 54.84]]
+K37L s1: RNG=12345; 04_md_simulations/K37L/K37L_400K_seed1.conf; dt=2.0 fs; dcdfreq=1000; cell vectors=[[72.589, 0.0, 0.0], [0.0, 58.517, 0.0], [0.0, 0.0, 58.883]]
+K37L s2: RNG=23456; 04_md_simulations/K37L/K37L_400K_seed2.conf; dt=2.0 fs; dcdfreq=1000; cell vectors=[[72.589, 0.0, 0.0], [0.0, 58.517, 0.0], [0.0, 0.0, 58.883]]
+K37L s3: RNG=34567; 04_md_simulations/K37L/K37L_400K_seed3.conf; dt=2.0 fs; dcdfreq=1000; cell vectors=[[72.589, 0.0, 0.0], [0.0, 58.517, 0.0], [0.0, 0.0, 58.883]]
+T103L s1: RNG=12345; 04_md_simulations/T103L/T103L_400K_seed1.conf; dt=2.0 fs; dcdfreq=1000; cell vectors=[[72.589, 0.0, 0.0], [0.0, 58.517, 0.0], [0.0, 0.0, 58.883]]
+T103L s2: RNG=23456; 04_md_simulations/T103L/T103L_400K_seed2.conf; dt=2.0 fs; dcdfreq=1000; cell vectors=[[72.589, 0.0, 0.0], [0.0, 58.517, 0.0], [0.0, 0.0, 58.883]]
+T103L s3: RNG=34567; 04_md_simulations/T103L/T103L_400K_seed3.conf; dt=2.0 fs; dcdfreq=1000; cell vectors=[[72.589, 0.0, 0.0], [0.0, 58.517, 0.0], [0.0, 0.0, 58.883]]
+K37L_T103L s1: RNG=12345; 04_md_simulations/K37L_T103L/K37L_T103L_400K_seed1.conf; dt=2.0 fs; dcdfreq=1000; cell vectors=[[72.589, 0.0, 0.0], [0.0, 58.517, 0.0], [0.0, 0.0, 58.883]]
+K37L_T103L s2: RNG=23456; 04_md_simulations/K37L_T103L/K37L_T103L_400K_seed2.conf; dt=2.0 fs; dcdfreq=1000; cell vectors=[[72.589, 0.0, 0.0], [0.0, 58.517, 0.0], [0.0, 0.0, 58.883]]
+K37L_T103L s3: RNG=34567; 04_md_simulations/K37L_T103L/K37L_T103L_400K_seed3.conf; dt=2.0 fs; dcdfreq=1000; cell vectors=[[72.589, 0.0, 0.0], [0.0, 58.517, 0.0], [0.0, 0.0, 58.883]]
+K37L_H68G_T103L s1: RNG=12345; 04_md_simulations/K37L_H68G_T103L/K37L_H68G_T103L_400K_seed1.conf; dt=2.0 fs; dcdfreq=1000; cell vectors=[[72.589, 0.0, 0.0], [0.0, 58.517, 0.0], [0.0, 0.0, 58.883]]
+K37L_H68G_T103L s2: RNG=23456; 04_md_simulations/K37L_H68G_T103L/K37L_H68G_T103L_400K_seed2.conf; dt=2.0 fs; dcdfreq=1000; cell vectors=[[72.589, 0.0, 0.0], [0.0, 58.517, 0.0], [0.0, 0.0, 58.883]]
+K37L_H68G_T103L s3: RNG=34567; 04_md_simulations/K37L_H68G_T103L/K37L_H68G_T103L_400K_seed3.conf; dt=2.0 fs; dcdfreq=1000; cell vectors=[[72.589, 0.0, 0.0], [0.0, 58.517, 0.0], [0.0, 0.0, 58.883]]
+
+CONSISTENCY CHECKS: 380; discrepancies: 0
+Recalculated aggregates agree with both saved reports and the user's checkpoints within their printed rounding precision.
+
+WARNINGS / LIMITATIONS
+Initial cell vectors differ between configurations (WT versus mutants). This existing setup limitation is documented, not corrected or quantified here.
+
+Sensitivity results: window_sensitivity.csv (all seven prespecified intervals).
+Visual rendering/overlap/clipping inspection remains pending user review.

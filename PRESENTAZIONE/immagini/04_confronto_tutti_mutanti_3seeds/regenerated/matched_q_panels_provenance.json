@@ -1,0 +1,164 @@
+{
+  "created_utc": "2026-12-02T13:56:07.575114+00:00",
+  "status": "numerically_verified_exports_visual_review_pending",
+  "runtime": {
+    "python": "3.13.9",
+    "numpy": "2.4.1",
+    "matplotlib": "3.10.8"
+  },
+  "source_sha256": {
+    "04_md_simulations/K37L/K37L_400K_seed1.conf": "3592c39a27571e138893daa52aafe42d8a0552ee4ba9d261b9c5b83ea603520e",
+    "04_md_simulations/K37L/K37L_400K_seed2.conf": "ba9b14fea2598cf38658216d74392819b982984bbb8f87128a084a35cd66acff",
+    "04_md_simulations/K37L/K37L_400K_seed3.conf": "fbc436391baceb556cce0b7481ca7f1bbe8bde5301574e694ba98fc54c4b7453",
+    "04_md_simulations/K37L_H68G_T103L/K37L_H68G_T103L_400K_seed1.conf": "37e07d10589abe9082f87628fc3c1d26c595ce2f318f33d9ae3cb009347de124",
+    "04_md_simulations/K37L_H68G_T103L/K37L_H68G_T103L_400K_seed2.conf": "c97b805608cbd8c820c02f6c666bc8760adf33b6624c86c2701b52f3f74bbde7",
+    "04_md_simulations/K37L_H68G_T103L/K37L_H68G_T103L_400K_seed3.conf": "b4345d559a793d2f2dfa3c3ef263b88001752a942d2b8a525a48b181b9137ef9",
+    "04_md_simulations/K37L_T103L/K37L_T103L_400K_seed1.conf": "26cc60c91bd2b133563b244cad1bf47a51f214309b23de8bda3aaa7d04e011df",
+    "04_md_simulations/K37L_T103L/K37L_T103L_400K_seed2.conf": "c37629a7493d360e621a5fe3a0f87e1b02701f5543de7fef220a37c25ee7f09b",
+    "04_md_simulations/K37L_T103L/K37L_T103L_400K_seed3.conf": "bf7ec0660091fd84a21e748cbbd7c69ed71fe161d3e92f2adce5dcf2ddd82040",
+    "04_md_simulations/T103L/T103L_400K_seed1.conf": "592183a31937a96e7190816247d9cd39fa9111fd219cd333f89b6f9c38924280",
+    "04_md_simulations/T103L/T103L_400K_seed2.conf": "e8d6e9d9834627fe79856d5f59d7ee2472434b3480b709dccbbd0966148aef6d",
+    "04_md_simulations/T103L/T103L_400K_seed3.conf": "971230c9955d7386c14483c8f3c605443a1a5ca806f42fd256d793917285e464",
+    "04_md_simulations/WT/wt_400K_seed1.conf": "f3320cc2b50fe33e88b142258bef41c4b656f50c17064871a22282bb08cc950e",
+    "04_md_simulations/WT/wt_400K_seed2.conf": "55961d1cab0f3c244e8b2fce2b98044c89d53f86fed18f24ba120bb462f379a1",
+    "04_md_simulations/WT/wt_400K_seed3.conf": "909b745a66bc7fdcc566b1ef24c2b78299e30838e0cdae5380eccc831f978a56",
+    "05_analysis/bekker_table2_and_epistasis_report.txt": "8937be1bf1475d8a9020b432985350123b86c136db91958455fbcca2493e0def",
+    "05_analysis/K37L_H68G_T103L_s1_q_time.dat": "fbf805ff20bc5a87aa2dc6d7dc320608ae5553628b66d34bfd358118442971fe",
+    "05_analysis/K37L_H68G_T103L_s2_q_time.dat": "d32613effdd404dc32293c18c7560f935ecd668d153184133494ef3a968ecb68",
+    "05_analysis/K37L_H68G_T103L_s3_q_time.dat": "9d49b673dcf9235282d62a63595067de31628280c4b3208d99b9869652b24215",
+    "05_analysis/K37L_s1_q_time.dat": "0f6bc487069e44f6d8de49bb5e20a2b6e24a37d796c10225fdc43560f49bfb5a",
+    "05_analysis/K37L_s2_q_time.dat": "5d3e6d30f28dee5a3e05546b333df3c678b0545a2dc7b54a03af7ec3bb2b0860",
+    "05_analysis/K37L_s3_q_time.dat": "d891e1df3fc1644735f90f2a88d368b69b539f40748fff2ab0eb8d34656b7edf",
+    "05_analysis/K37L_T103L_s1_q_time.dat": "56b6a6645b2596368700106c0301564de6bd1d60a591562cca35e0a253e4be10",
+    "05_analysis/K37L_T103L_s2_q_time.dat": "045af9e7585575a1ab859a067715c4f9cda1d90dd94bde95a31588e2b027847d",
+    "05_analysis/K37L_T103L_s3_q_time.dat": "11163b56b5bb393cce78fd6dd8ca5b0ed1eeed03aee0a5f7069ee699ea4423b5",
+    "05_analysis/T103L_s1_q_time.dat": "44168013fdd8253d26123721d992fd57b2e874443fb1ca6ea7b738459411404b",
+    "05_analysis/T103L_s2_q_time.dat": "5ea622ea51919cecd685ee9d66b659ea73053b4027f8a0eec70178a58190f647",
+    "05_analysis/T103L_s3_q_time.dat": "9d52fba8efd6ce578d9ffde84f6fad98fc448e14e2ed1cc38639dd0e15b1a068",
+    "05_analysis/WT_s1_q_time.dat": "be9bce6f98e91f968beb61e721ca3adb0b6418a55f3a42aa9bff9c2daa124c95",
+    "05_analysis/WT_s2_q_time.dat": "939016e117f312d8cfc3957dd00200d69e8e5d8e2de7250728922afa46b3ed83",
+    "05_analysis/WT_s3_q_time.dat": "d99c38af0f406a480c81ad3a074fa76d6d4e31bc597fb938d9025662c3bd0f50",
+    "PRESENTAZIONE/immagini/02_wt_baseline/regenerated/WT_Q_time.png": "b30294362c36202d840ff3d747b1db3b6d641527ddee721b01f0630ff1177566",
+    "PRESENTAZIONE/immagini/04_confronto_tutti_mutanti_3seeds/fig9_matched_q_time_and_repeats.png": "101ed87c069e4c0b5b092eed4dae900248bc86fe59c0041085a2d41234b42d22",
+    "scripts/09_analyze_matched_validation.tcl": "1f65caf0bf6fc2317c2ac5c18c81c9e417f0217a4aa6a4e53e7fe2fd97b1a59a",
+    "scripts/10_plot_final_validation_bekker.py": "09dff62cbfe47a9d45b4313b57cdb800d5f8c15530d8b077e8bb8f4935e36068",
+    "scripts/ale_multiseed/multiseed_common.py": "9962f662e57d3cfc08f8ec0af198bbde5aa32d755d75e52f6e411fbe7e66d2e0",
+    "scripts/plot_matched_presentation.py": "ff3fda6044d9db2bc4c7a1d89e696c6ccbdca6405b0db28d57dd1027953a5b81",
+    "scripts/plot_matched_q_panels.py": "6ded76a14a42b3c48c6669b5446cdb05b68c7a8c84e83bb22add79c21d3f9469",
+    "scripts/plot_wt_presentation.py": "13db7cb5f4042c7bba236bfaf4ce2bb74094b55863976b7030c07d949cd65095",
+    "scripts/VMDextensions.tcl": "39ef8e0f48fb43d85d4933a25abe62f6a52844f1164b4104c6f83bcd0b6a1576"
+  },
+  "numerical_inputs": [
+    "05_analysis/WT_s1_q_time.dat",
+    "05_analysis/WT_s2_q_time.dat",
+    "05_analysis/WT_s3_q_time.dat",
+    "05_analysis/K37L_s1_q_time.dat",
+    "05_analysis/K37L_s2_q_time.dat",
+    "05_analysis/K37L_s3_q_time.dat",
+    "05_analysis/T103L_s1_q_time.dat",
+    "05_analysis/T103L_s2_q_time.dat",
+    "05_analysis/T103L_s3_q_time.dat",
+    "05_analysis/K37L_T103L_s1_q_time.dat",
+    "05_analysis/K37L_T103L_s2_q_time.dat",
+    "05_analysis/K37L_T103L_s3_q_time.dat",
+    "05_analysis/K37L_H68G_T103L_s1_q_time.dat",
+    "05_analysis/K37L_H68G_T103L_s2_q_time.dat",
+    "05_analysis/K37L_H68G_T103L_s3_q_time.dat"
+  ],
+  "systems": [
+    "WT",
+    "K37L",
+    "T103L",
+    "K37L_T103L",
+    "K37L_H68G_T103L"
+  ],
+  "colours": {
+    "WT": "#d62728",
+    "K37L": "#1f77b4",
+    "T103L": "#ff7f0e",
+    "K37L_T103L": "#2ca02c",
+    "K37L_H68G_T103L": "#6a3d9a"
+  },
+  "temperature_K": 400,
+  "sample_sd_ddof": 1,
+  "final_window": {
+    "first_frame": 875,
+    "last_frame": 1250,
+    "frames_per_seed": 376,
+    "start_ns": 1.75,
+    "end_ns": 2.5
+  },
+  "Q_definition": "Q uses each trajectory's own frame-0 heavy-atom native-contact network (4.5 A), not a shared WT reference. No explicit sequence-separation filter.",
+  "legacy_numerical_functions_reused": [
+    "stack_ts",
+    "get_seed_vals",
+    "get_stat"
+  ],
+  "original_plotter_main_executed": false,
+  "smoothing": false,
+  "numerical_checks": 160,
+  "failed_checks": 0,
+  "style": {
+    "reference": "PRESENTAZIONE/immagini/02_wt_baseline/regenerated/WT_Q_time.png",
+    "figure_inches": [
+      11.5,
+      5.8
+    ],
+    "dpi": 300,
+    "png_pixels": [
+      3450,
+      1740
+    ],
+    "mean_linewidth": 0.85,
+    "band_alpha": 0.13,
+    "temporal_ylim_shared": [
+      0.65,
+      1.02
+    ]
+  },
+  "random_seeds": {
+    "WT": [
+      12345,
+      23456,
+      34567
+    ],
+    "K37L": [
+      12345,
+      23456,
+      34567
+    ],
+    "T103L": [
+      12345,
+      23456,
+      34567
+    ],
+    "K37L_T103L": [
+      12345,
+      23456,
+      34567
+    ],
+    "K37L_H68G_T103L": [
+      12345,
+      23456,
+      34567
+    ]
+  },
+  "limitations": [
+    "Numerical comparison uses original code and saved report, not pixel digitisation.",
+    "No new coordinate analysis or DCD-header timing audit.",
+    "The final 30% does not by itself establish equilibration or thermostability.",
+    "Existing WT/mutant initial-box differences are not changed by replotting.",
+    "Displayed r values are the original literature annotations, not new correlations."
+  ],
+  "outputs": [
+    "PRESENTAZIONE/immagini/04_confronto_tutti_mutanti_3seeds/regenerated/Matched_Q_hydrophilic_all_time.png",
+    "PRESENTAZIONE/immagini/04_confronto_tutti_mutanti_3seeds/regenerated/Matched_Q_all_all_time.png",
+    "PRESENTAZIONE/immagini/04_confronto_tutti_mutanti_3seeds/regenerated/Matched_Q_chemical_classes.png",
+    "06_presentation/regenerated_matched_comparison/Matched_Q_hydrophilic_all_time.pdf",
+    "06_presentation/regenerated_matched_comparison/Matched_Q_all_all_time.pdf",
+    "06_presentation/regenerated_matched_comparison/Matched_Q_chemical_classes.pdf",
+    "PRESENTAZIONE/immagini/04_confronto_tutti_mutanti_3seeds/regenerated/matched_q_panels_checks.csv",
+    "PRESENTAZIONE/immagini/04_confronto_tutti_mutanti_3seeds/regenerated/matched_q_panels_final_window.csv",
+    "PRESENTAZIONE/immagini/04_confronto_tutti_mutanti_3seeds/regenerated/matched_q_panels_provenance.json"
+  ]
+}
