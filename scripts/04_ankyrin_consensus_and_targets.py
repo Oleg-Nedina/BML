@@ -13,9 +13,17 @@ Fase 3 (ROAD3.md - Passo 3.1):
 """
 
 import os
+import sys
 import matplotlib.pyplot as plt
 import matplotlib.patches as mpatches
 import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from palette_style import (
+    apply_figma_style, save_pdf_png,
+    RED, OFFWHITE, LIGHTBLUE, SKYBLUE, MIDBLUE, DARKBLUE,
+)
+apply_figma_style()
 
 os.makedirs("03_mutations", exist_ok=True)
 os.makedirs("06_presentation", exist_ok=True)
@@ -151,26 +159,27 @@ with open(cfg_path, "w") as f:
     f.write("pdb=2MYO_Repair.pdb\n")
     f.write("positions=" + ",".join(foldx_codes) + "\n")
 
-# Generazione Grafico Vettoriale PDF (06_presentation/fig6_ankyrin_consensus_alignment.pdf)
-fig, ax = plt.subplots(figsize=(15, 4.8))
+# Generazione Grafico Vettoriale PDF + Transparent PNG (06_presentation/fig6_ankyrin_consensus_alignment)
+fig, ax = plt.subplots(figsize=(15, 4.9))
 
 rows_labels = [
-    "CONSENSO ANK\n(Mosavi et al. 2002)",
-    "ANK1 (N-cap, 2-34)",
-    "ANK2 (Core, 35-67)",
-    "ANK3 (Core, 68-100)",
-    "ANK4 (C-cap, 101-118)"
+    "ANK CONSENSUS\n(Mosavi et al. 2002)",
+    "ANK1 (N-cap, 2–34)",
+    "ANK2 (Core, 35–67)",
+    "ANK3 (Core, 68–100)",
+    "ANK4 (C-cap, 101–118)"
 ]
 
 n_cols = 33
 n_rows = 5
+RED_SOFT = "#f9c5c9"
 
 for r_idx in range(n_rows):
     y = n_rows - 1 - r_idx
     if r_idx == 0:
         for c_idx, c_aa in enumerate(ANK_CONSENSUS):
-            color = "#2b5c8f" if c_aa != "X" else "#d9e1e8"
-            tcolor = "white" if c_aa != "X" else "#555555"
+            color = DARKBLUE if c_aa != "X" else LIGHTBLUE
+            tcolor = OFFWHITE if c_aa != "X" else DARKBLUE
             rect = mpatches.FancyBboxPatch((c_idx + 0.08, y + 0.12), 0.84, 0.76,
                                            boxstyle="round,pad=0.05", facecolor=color, edgecolor="none")
             ax.add_patch(rect)
@@ -182,74 +191,77 @@ for r_idx in range(n_rows):
         for c_idx, res_id in enumerate(rlist):
             if res_id is None:
                 rect = mpatches.FancyBboxPatch((c_idx + 0.08, y + 0.12), 0.84, 0.76,
-                                               boxstyle="round,pad=0.05", facecolor="#f2f2f2", edgecolor="#dddddd")
+                                               boxstyle="round,pad=0.05", facecolor=OFFWHITE, edgecolor=LIGHTBLUE, alpha=0.7)
                 ax.add_patch(rect)
-                ax.text(c_idx + 0.5, y + 0.5, "-", ha="center", va="center", color="#999999", fontsize=9)
+                ax.text(c_idx + 0.5, y + 0.5, "-", ha="center", va="center", color=MIDBLUE, fontsize=9)
                 continue
 
             aa = SEQ_2MYO[res_id - 1]
             cons_aa = ANK_CONSENSUS[c_idx]
             if res_id in FUNCTIONAL_MASK:
-                fcolor = "#ffb3b3"   # Rosso chiaro: Functional Mask (intoccabile)
-                ecolor = "#cc0000"
+                fcolor = RED_SOFT
+                ecolor = RED
+                aa_col, id_col = DARKBLUE, RED
             elif res_id in {h[0] for h in KEY_HOTSPOTS}:
-                fcolor = "#ffd966"   # Giallo/Oro: Hotspot primario (deviante dal consenso / Ramachandran)
-                ecolor = "#d68a00"
+                fcolor = MIDBLUE
+                ecolor = DARKBLUE
+                aa_col, id_col = OFFWHITE, LIGHTBLUE
             elif cons_aa != "X" and aa == cons_aa:
-                fcolor = "#b6d7a8"   # Verde: Identico al consenso Ankyrin
-                ecolor = "#38761d"
+                fcolor = LIGHTBLUE
+                ecolor = MIDBLUE
+                aa_col, id_col = DARKBLUE, DARKBLUE
             else:
-                fcolor = "#ffffff"
-                ecolor = "#bbbbbb"
+                fcolor = OFFWHITE
+                ecolor = LIGHTBLUE
+                aa_col, id_col = DARKBLUE, MIDBLUE
 
             rect = mpatches.FancyBboxPatch((c_idx + 0.08, y + 0.12), 0.84, 0.76,
                                            boxstyle="round,pad=0.05", facecolor=fcolor, edgecolor=ecolor, linewidth=1.1)
             ax.add_patch(rect)
             ax.text(c_idx + 0.5, y + 0.60, aa, ha="center", va="center",
-                    color="#111111", fontweight="bold", fontsize=9)
+                    color=aa_col, fontweight="bold", fontsize=9)
             ax.text(c_idx + 0.5, y + 0.27, f"{res_id}", ha="center", va="center",
-                    color="#444444", fontsize=6.5)
+                    color=id_col, fontsize=6.5, fontweight="bold")
 
-# Annotazioni delle regioni strutturali canoniche sopra il grafico
+# Canonical structural regions above the alignment
 regions = [
-    (0, 4, "Beta-Turn", "#e6f2ff"),
-    (4, 12, "Helix A (Inner, TPLH)", "#d0e8ff"),
-    (12, 14, "Loop", "#f0f0f0"),
-    (14, 23, "Helix B (Outer)", "#d0e8ff"),
-    (23, 33, "Inter-Repeat Loop (GADVNA)", "#fff2cc")
+    (0, 4, "Beta-Turn"),
+    (4, 12, "Helix A (Inner, TPLH)"),
+    (12, 14, "Loop"),
+    (14, 23, "Helix B (Outer)"),
+    (23, 33, "Inter-Repeat Loop (GADVNA)")
 ]
-for c_start, c_end, label, rcol in regions:
+for c_start, c_end, label in regions:
     ax.annotate(label, xy=((c_start + c_end) / 2.0, n_rows + 0.15),
-                ha="center", va="bottom", fontsize=8.5, fontweight="bold", color="#222222")
-    ax.plot([c_start + 0.1, c_end - 0.1], [n_rows + 0.08, n_rows + 0.08], color="#444444", lw=1.5)
+                ha="center", va="bottom", fontsize=8.8, fontweight="bold", color=DARKBLUE)
+    ax.plot([c_start + 0.1, c_end - 0.1], [n_rows + 0.08, n_rows + 0.08], color=MIDBLUE, lw=1.6)
 
 ax.set_xlim(0, n_cols)
 ax.set_ylim(-0.1, n_rows + 0.55)
 ax.set_xticks([i + 0.5 for i in range(n_cols)])
-ax.set_xticklabels([str(i + 1) for i in range(n_cols)], fontsize=8)
+ax.set_xticklabels([str(i + 1) for i in range(n_cols)], fontsize=8.2)
 ax.set_yticks([n_rows - 1 - i + 0.5 for i in range(n_rows)])
 ax.set_yticklabels(rows_labels, fontsize=9, fontweight="bold")
-ax.set_xlabel("Posizione Canonica all'interno del Modulo Ankyrin Repeat (1..33)", fontsize=10, fontweight="bold")
-ax.set_title("Allineamento Strutturale dei 4 Ankyrin Repeats di Myotrophin (2MYO) vs Consenso Universale",
-             fontsize=11.5, fontweight="bold", pad=18)
+ax.set_xlabel("Canonical Position within Ankyrin Repeat Motif (1–33)", fontsize=11, fontweight="bold")
+ax.set_title("Myotrophin (2MYO) Structural Alignment vs Universal Ankyrin Consensus (Mosavi et al. 2002)",
+             fontsize=12.5, fontweight="bold", pad=18)
 
 for spine in ax.spines.values():
     spine.set_visible(False)
 ax.tick_params(axis="both", length=0)
 
 legend_patches = [
-    mpatches.Patch(facecolor="#b6d7a8", edgecolor="#38761d", label="Già identico al Consenso Ankyrin"),
-    mpatches.Patch(facecolor="#ffd966", edgecolor="#d68a00", label="Hotspot Candidato (Deviazione dal Consenso / Tensione Ramachandran)"),
-    mpatches.Patch(facecolor="#ffb3b3", edgecolor="#cc0000", label="Functional Mask (< 4.5 Å da Capping Protein in 3AAA — NON mutabile)"),
-    mpatches.Patch(facecolor="#ffffff", edgecolor="#bbbbbb", label="Posizione variabile (X) o neutra dello scaffold"),
+    mpatches.Patch(facecolor=LIGHTBLUE, edgecolor=MIDBLUE, label="Matches Ankyrin Consensus"),
+    mpatches.Patch(facecolor=MIDBLUE, edgecolor=DARKBLUE, label="Candidate Hotspot (Consensus Deviation / Strain)"),
+    mpatches.Patch(facecolor=RED_SOFT, edgecolor=RED, label="Functional Mask (< 4.5 Å from CP in 3AAA — Protected)"),
+    mpatches.Patch(facecolor=OFFWHITE, edgecolor=LIGHTBLUE, label="Variable (X) or Neutral Scaffold Position"),
 ]
 ax.legend(handles=legend_patches, loc="upper center", bbox_to_anchor=(0.5, -0.15),
-          ncol=2, frameon=True, fontsize=8.5)
+          ncol=2, frameon=True, fontsize=9.2)
 
 plt.tight_layout()
 pdf_out = "06_presentation/fig6_ankyrin_consensus_alignment.pdf"
-plt.savefig(pdf_out, format="pdf", bbox_inches="tight")
-plt.close()
+save_pdf_png(fig, pdf_out)
 
 print("==================================================================")
 print(" Analisi Consenso Ankyrin & Target FoldX completata con successo!")

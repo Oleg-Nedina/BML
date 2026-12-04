@@ -1,33 +1,33 @@
 #!/usr/bin/env python3
 """
 10_plot_final_validation_bekker.py
-Confronto unificato multi-seed (n = 1..3 velocity seeds) a 400 K per tutte le varianti
-analizzate in 05_analysis/ (WT, K37L, T103L, K37L_T103L, K37L_H68G_T103L, H68G).
-Confini strutturali unificati: Yang et al. (1998) — N-term (1–27), Repeat 1 (28–60),
+Unified multi-seed (n = 1..3 velocity seeds) 400 K MD comparison across all variants
+in 05_analysis/ (WT, K37L, T103L, K37L_T103L, K37L_H68G_T103L, optional H68G).
+Structural regions: Yang et al. (1998) — N-term (1–27), Repeat 1 (28–60),
 Repeat 2 (61–93), C-term (94–118).
 
-Statistiche multi-seed:
-  - Quando n_seeds >= 2: media inter-seed μ ± deviazione standard campionaria σ (ddof=1)
-    + Welch's two-sided t-test (p-value rispetto al Wild-Type) + bande ombreggiate μ ± σ.
-  - Quando n_seeds == 1: fallback automatico alla deviazione standard temporale nella
-    finestra finale 30% (1.75–2.50 ns).
-
-Genera:
+Outputs (100% clean, presentation-ready English):
   1. 05_analysis/bekker_table2_and_epistasis_report.txt
   2. 06_presentation/fig9_matched_q_time_and_repeats.pdf
   3. 06_presentation/fig10_per_residue_delta_qi_and_rmsf.pdf
   4. 06_presentation/fig11_epistatic_cycle_and_observables.pdf
-
-Esecuzione dalla cartella BML/:
-  python3 scripts/10_plot_final_validation_bekker.py
 """
 
 import os
+import sys
 import re
 import glob
 import numpy as np
 from scipy import stats
 import matplotlib.pyplot as plt
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from palette_style import (
+    apply_figma_style, save_pdf_png,
+    RED, OFFWHITE, LIGHTBLUE, SKYBLUE, MIDBLUE, DARKBLUE, SLATE,
+    VARIANT_COLORS, REGION_FILLS,
+)
+apply_figma_style()
 
 os.makedirs("05_analysis", exist_ok=True)
 os.makedirs("06_presentation", exist_ok=True)
@@ -37,25 +37,17 @@ VARIANT_LABELS = {
     "WT":              "WT (2MYO)",
     "K37L":            "K37L (Rep1)",
     "T103L":           "T103L (C-term)",
-    "K37L_T103L":      "K37L+T103L (Doppio)",
-    "K37L_H68G_T103L": "K37L+H68G+T103L (Triplo)",
+    "K37L_T103L":      "K37L+T103L (Double)",
+    "K37L_H68G_T103L": "K37L+H68G+T103L (Triple)",
     "H68G":            "H68G (Rep2)",
 }
 SHORT_XLABELS = {
     "WT":              "WT\n(2MYO)",
     "K37L":            "K37L\n(Rep1)",
     "T103L":           "T103L\n(C-term)",
-    "K37L_T103L":      "Doppio\nK37L+T103L",
-    "K37L_H68G_T103L": "Triplo\n3-Mut",
+    "K37L_T103L":      "Double\nK37L+T103L",
+    "K37L_H68G_T103L": "Triple\n3-Mut",
     "H68G":            "H68G\n(Rep2)",
-}
-VARIANT_COLORS = {
-    "WT":              "#d62728",  # Rosso (WT fragile)
-    "K37L":            "#1f77b4",  # Blu
-    "T103L":           "#ff7f0e",  # Arancione
-    "K37L_T103L":      "#2ca02c",  # Verde
-    "K37L_H68G_T103L": "#6a3d9a",  # Viola scuro (Triplo vincitore)
-    "H68G":            "#17becf",  # Ciano
 }
 BUILDMODEL_DDG = {
     "WT":              (0.000, 0.000),
@@ -66,12 +58,7 @@ BUILDMODEL_DDG = {
     "H68G":            (-1.730, 0.009),
 }
 
-ANK_BOUNDS = [
-    ("N-term (1–27)",    1,  27, "#e8f4f8"),
-    ("Repeat 1 (28–60)", 28, 60, "#fff2e6"),
-    ("Repeat 2 (61–93)", 61, 93, "#eef8e8"),
-    ("C-term (94–118)",  94, 118, "#f5eef8"),
-]
+ANK_BOUNDS = REGION_FILLS
 
 
 def _seed_sort_key(path):
@@ -155,7 +142,7 @@ for vname in VARIANT_ORDER:
     data_by_var[vname] = reps
 
 if not data_by_var:
-    print("ATTENZIONE: Nessun file trovato in 05_analysis/. Esegui prima: vmd -dispdev text -e scripts/09_analyze_matched_validation.tcl")
+    print("WARNING: No files found in 05_analysis/. Run scripts/09_analyze_matched_validation.tcl first.")
     raise SystemExit(0)
 
 active_vars = [v for v in VARIANT_ORDER if v in data_by_var]
@@ -167,17 +154,12 @@ def get_seed_vals(reps, key, col=None):
 
 
 def get_stat(reps, key, col=None):
-    """Restituisce (media, sd): se n_seeds >= 2 usa la SD campionaria inter-seed (ddof=1);
-    se n_seeds == 1 usa la SD temporale nella finestra finale 30%."""
     vals = get_seed_vals(reps, key, col)
     if len(reps) >= 2:
         return float(np.mean(vals)), float(np.std(vals, ddof=1))
     r = reps[0]
     std_key = f"{key}_std"
-    if std_key in r:
-        sval = float(r[std_key][col] if col is not None else r[std_key])
-    else:
-        sval = 0.0
+    sval = float(r[std_key][col] if col is not None else r[std_key]) if std_key in r else 0.0
     return float(vals[0]), sval
 
 
@@ -207,16 +189,16 @@ def stack_ts(reps, arr_key, col):
 
 
 # ==============================================================================
-# 1. SCRITTURA REPORT TESTUALE: 05_analysis/bekker_table2_and_epistasis_report.txt
+# 1. TEXT REPORT: 05_analysis/bekker_table2_and_epistasis_report.txt
 # ==============================================================================
 report_out = "05_analysis/bekker_table2_and_epistasis_report.txt"
 with open(report_out, "w") as f:
     f.write("==============================================================================================================================================================\n")
-    f.write(" TABLE II (BEKKER, MA & KAMIYA 2019, p. 434): CONFRONTO UNIFICATO MULTI-SEED A 400 K (FINESTRA FINALE 30%: 1.75–2.50 ns)\n")
-    f.write(" Confini strutturali unificati: Yang et al. (1998) — N-term (1–27), Repeat 1 (28–60), Repeat 2 (61–93), C-term (94–118)\n")
-    f.write(" Incertezza: ± σ inter-seed (ddof=1) quando Seeds >= 2; altrimenti ± σ temporale nella finestra finale.\n")
+    f.write(" TABLE II (BEKKER, MA & KAMIYA 2019): MULTI-SEED MATCHED MD COMPARISON AT 400 K (FINAL 30% WINDOW: 1.75–2.50 ns)\n")
+    f.write(" Structural Regions: Yang et al. (1998) — N-term (1–27), Repeat 1 (28–60), Repeat 2 (61–93), C-term (94–118)\n")
+    f.write(" Uncertainty: inter-seed sample SD (± σ, ddof=1) when Seeds >= 2; Welch's two-sided t-test vs Wild-Type.\n")
     f.write("==============================================================================================================================================================\n")
-    f.write(f"{'Sistema':<18} {'Seeds':<6} {'ΔΔG_FoldX(kcal/mol)':<21} {'Q: phil-all (r=.84)':<21} {'Q: all-all (r=.79)':<20} {'Q: phob-small':<18} {'RMSD_BB (Å)':<15} {'Unst(<.75 / <.60)'}\n")
+    f.write(f"{'System':<18} {'Seeds':<6} {'ΔΔG_FoldX(kcal/mol)':<21} {'Q: phil-all (r=.84)':<21} {'Q: all-all (r=.79)':<20} {'Q: phob-small':<18} {'RMSD_BB (Å)':<15} {'Unst(<.75 / <.60)'}\n")
     f.write("-" * 154 + "\n")
 
     for vname in active_vars:
@@ -243,9 +225,9 @@ with open(report_out, "w") as f:
     if "WT" in data_by_var and len(data_by_var["WT"]) >= 2:
         wt_reps = data_by_var["WT"]
         f.write("\n==============================================================================================================================================================\n")
-        f.write(" ANALISI DI VARIANZA E SIGNIFICATIVITA' STATISTICA vs WILD-TYPE (Welch's two-sided t-test inter-seed: * p<0.05, ** p<0.01, † p<0.10)\n")
+        f.write(" STATISTICAL SIGNIFICANCE vs WILD-TYPE (Welch's two-sided t-test, inter-seed: * p<0.05, ** p<0.01, † p<0.10)\n")
         f.write("==============================================================================================================================================================\n")
-        f.write(f"{'Mutante vs WT':<18} {'ΔQ_phil (p-val)':<22} {'ΔQ_all (p-val)':<22} {'ΔQ_Rep1 (p-val)':<22} {'ΔRMSD_BB (p-val)':<22} {'ΔMask3AAA (p-val)':<22} {'ΔSASA Å² (p-val)'}\n")
+        f.write(f"{'Mutant vs WT':<18} {'ΔQ_phil (p-val)':<22} {'ΔQ_all (p-val)':<22} {'ΔQ_Rep1 (p-val)':<22} {'ΔRMSD_BB (p-val)':<22} {'ΔMask3AAA (p-val)':<22} {'ΔSASA Å² (p-val)'}\n")
         f.write("-" * 154 + "\n")
         for vname in active_vars:
             if vname == "WT":
@@ -267,9 +249,9 @@ with open(report_out, "w") as f:
             f.write(f"{vname:<18s} {cols[0]:<22s} {cols[1]:<22s} {cols[2]:<22s} {cols[3]:<22s} {cols[4]:<22s} {cols[5]}\n")
 
     f.write("\n==============================================================================================================================================================\n")
-    f.write(" STABILITA' RISOLTA PER REGIONE STRUTTURALE (YANG ET AL. 1998), INTERFACCE E OSSERVABILI GLOBALI (μ ± σ inter-seed)\n")
+    f.write(" REGION-RESOLVED STABILITY (YANG ET AL. 1998), INTERFACES & GLOBAL OBSERVABLES (μ ± σ inter-seed)\n")
     f.write("==============================================================================================================================================================\n")
-    f.write(f"{'Sistema':<18} {'Q_Nterm':<14} {'Q_Rep1':<14} {'Q_Rep2':<14} {'Q_Cterm':<14} {'Q_int(N1/12/2C)':<21} {'Rgyr (Å)':<14} {'SASA (Å²)':<15} {'Alpha(%)':<13} {'Mask3AAA_RMSD'}\n")
+    f.write(f"{'System':<18} {'Q_Nterm':<14} {'Q_Rep1':<14} {'Q_Rep2':<14} {'Q_Cterm':<14} {'Q_int(N1/12/2C)':<21} {'Rg (Å)':<14} {'SASA (Å²)':<15} {'Alpha(%)':<13} {'Mask3AAA_RMSD'}\n")
     f.write("-" * 158 + "\n")
     for vname in active_vars:
         reps = data_by_var[vname]
@@ -295,28 +277,9 @@ with open(report_out, "w") as f:
         )
 
     f.write("\n==============================================================================================================================================================\n")
-    f.write(" ANALISI LOCALE SUI SITI MUTATI E SULLA CERNIERA ASP 60 (Rep1–Rep2): <Q_i>_400K E FLUTTUAZIONE RMSF(Cα) (media ± σ inter-seed)\n")
+    f.write(" PER-SEED REPRODUCIBILITY BREAKDOWN (s1, s2, s3) — FINAL 30% WINDOW (1.75–2.50 ns)\n")
     f.write("==============================================================================================================================================================\n")
-    f.write(f"{'Sistema':<18} {'Res 37 (<Qi> / RMSF)':<27} {'Res 60 (<Qi> / RMSF)':<27} {'Res 68 (<Qi> / RMSF)':<27} {'Res 102 (<Qi> / RMSF)':<27} {'Res 103 (<Qi> / RMSF)'}\n")
-    f.write("-" * 154 + "\n")
-    for vname in active_vars:
-        reps = data_by_var[vname]
-        qi_stack = np.array([r["qi_vals"] for r in reps])
-        rmsf_stack = np.array([r["rmsf_arr"][:, 1] for r in reps])
-        qi_mean = np.mean(qi_stack, axis=0)
-        rmsf_mean = np.mean(rmsf_stack, axis=0)
-        rmsf_sd = np.std(rmsf_stack, axis=0, ddof=1) if len(reps) >= 2 else np.zeros_like(rmsf_mean)
-        rnames = reps[0]["res_names"]
-        cols = []
-        for rf in [37, 60, 68, 102, 103]:
-            idx = rf - 1
-            cols.append(f"{rnames[idx]}{rf}: {qi_mean[idx]:.3f} / {rmsf_mean[idx]:.2f}±{rmsf_sd[idx]:.2f}Å")
-        f.write(f"{vname:<18s} {cols[0]:<27s} {cols[1]:<27s} {cols[2]:<27s} {cols[3]:<27s} {cols[4]}\n")
-
-    f.write("\n==============================================================================================================================================================\n")
-    f.write(" DETTAGLIO RIPRODUCIBILITA' PER SINGOLO SEED (s1, s2, s3) — FINESTRA FINALE 30% (1.75–2.50 ns)\n")
-    f.write("==============================================================================================================================================================\n")
-    f.write(f"{'Sistema / Seed':<24} {'Q_all':<10} {'Q_phil':<10} {'Q_Rep1':<10} {'Q_Cterm':<10} {'RMSD_BB(Å)':<12} {'3AAA_RMSD(Å)':<14} {'Rgyr(Å)':<10} {'SASA(Å²)':<11} {'Unst<.60'}\n")
+    f.write(f"{'System / Seed':<24} {'Q_all':<10} {'Q_phil':<10} {'Q_Rep1':<10} {'Q_Cterm':<10} {'RMSD_BB(Å)':<12} {'3AAA_RMSD(Å)':<14} {'Rg(Å)':<10} {'SASA(Å²)':<11} {'Crit<.60'}\n")
     f.write("-" * 124 + "\n")
     for vname in active_vars:
         for r in data_by_var[vname]:
@@ -329,61 +292,58 @@ with open(report_out, "w") as f:
             )
     f.write("==============================================================================================================================================================\n")
 
-print(f"[OK] Report Bekker Table II unificato salvato in: {report_out}")
+print(f"[OK] Saved English Bekker Table II report: {report_out}")
 
 
 # ==============================================================================
-# 2. FIGURA 9: 06_presentation/fig9_matched_q_time_and_repeats.pdf
+# 2. FIGURE 9: 06_presentation/fig9_matched_q_time_and_repeats.pdf
 # ==============================================================================
-seed_tag = f"Triplicato n = {max_seeds} seeds, μ ± σ" if max_seeds >= 2 else "n = 1 seed"
-fig, axes = plt.subplots(2, 2, figsize=(15.0, 9.5))
-fig.suptitle(
-    f"Matched MD Comparison a 400 K (2.5 ns, {seed_tag}): Evoluzione Temporale del Q-value e Stabilità per Regione (Yang et al. 1998)\n"
-    "(Protocollo Bekker, Ma & Kamiya 2019 — Confronto Unificato WT vs Mutanti Singoli, Doppio e Triplo)",
-    fontsize=12.5, fontweight="bold", y=0.98
-)
+seed_tag = f"n = {max_seeds} seeds, μ ± σ" if max_seeds >= 2 else "n = 1 seed"
+fig, axes = plt.subplots(2, 2, figsize=(15.0, 9.4))
+fig.suptitle(f"Matched MD at 400 K ({seed_tag}): Native Contact Retention Q(t) & Regional Stability",
+             fontsize=14, fontweight="bold", y=0.98)
 
-# Pannello A: Q: hydrophilic-all(t) con bande ± σ
+# Panel A: Q: hydrophilic-all(t)
 ax = axes[0, 0]
-ax.axvspan(1.75, 2.50, color="#fff8dc", alpha=0.85, label="Finestra finale 30% (1.75–2.50 ns)")
+ax.axvspan(1.75, 2.50, color=LIGHTBLUE, alpha=0.25, label="Final 30% window (1.75–2.50 ns)")
 for vname in active_vars:
     reps = data_by_var[vname]
     t_ns, q_mean, q_sd, _ = stack_ts(reps, "q_arr", 2)
     win_m, win_s = get_stat(reps, "q_win", 1)
-    lw = 2.3 if vname in ("WT", "K37L_T103L", "K37L_H68G_T103L") else 1.5
+    lw = 2.4 if vname in ("WT", "K37L_T103L", "K37L_H68G_T103L") else 1.6
     ax.plot(t_ns, q_mean, color=VARIANT_COLORS[vname], lw=lw,
             label=f"{VARIANT_LABELS[vname]} ({win_m:.3f}±{win_s:.3f})")
     if len(reps) >= 2:
         ax.fill_between(t_ns, q_mean - q_sd, q_mean + q_sd, color=VARIANT_COLORS[vname], alpha=0.14)
-ax.set_xlabel("Tempo di Simulazione a 400 K (ns)", fontweight="bold")
-ax.set_ylabel("Q: hydrophilic-all (r = 0.84 con Tm)", fontweight="bold")
-ax.set_ylim(0.62, 1.03)
-ax.set_title("A. Evoluzione Temporale Q: hydrophilic-all (Predittore #1 di Tm)", fontweight="bold", fontsize=10.5)
-ax.grid(True, linestyle=":", alpha=0.5)
-ax.legend(loc="upper right", fontsize=8.0)
+ax.set_xlabel("Simulation Time at 400 K (ns)", fontweight="bold", fontsize=10.2)
+ax.set_ylabel("Q: hydrophilic-all (r = 0.84 vs Tm)", fontweight="bold", fontsize=10.2)
+ax.set_ylim(0.64, 1.03)
+ax.set_title("A. Polar Native Contacts Q: hydrophilic-all(t)", fontweight="bold", fontsize=11.5)
+ax.grid(True, linestyle=":", alpha=0.55)
+ax.legend(loc="upper right", fontsize=8.3)
 
-# Pannello B: Q: all-all(t) con bande ± σ
+# Panel B: Q: all-all(t)
 ax = axes[0, 1]
-ax.axvspan(1.75, 2.50, color="#fff8dc", alpha=0.85, label="Finestra finale 30%")
+ax.axvspan(1.75, 2.50, color=LIGHTBLUE, alpha=0.25, label="Final 30% window")
 for vname in active_vars:
     reps = data_by_var[vname]
     t_ns, q_mean, q_sd, _ = stack_ts(reps, "q_arr", 1)
     win_m, win_s = get_stat(reps, "q_win", 0)
-    lw = 2.3 if vname in ("WT", "K37L_T103L", "K37L_H68G_T103L") else 1.5
+    lw = 2.4 if vname in ("WT", "K37L_T103L", "K37L_H68G_T103L") else 1.6
     ax.plot(t_ns, q_mean, color=VARIANT_COLORS[vname], lw=lw,
             label=f"{VARIANT_LABELS[vname]} ({win_m:.3f}±{win_s:.3f})")
     if len(reps) >= 2:
         ax.fill_between(t_ns, q_mean - q_sd, q_mean + q_sd, color=VARIANT_COLORS[vname], alpha=0.14)
-ax.set_xlabel("Tempo di Simulazione a 400 K (ns)", fontweight="bold")
-ax.set_ylabel("Q: all-all (r = 0.79 con Tm)", fontweight="bold")
-ax.set_ylim(0.62, 1.03)
-ax.set_title("B. Evoluzione Temporale Q: all-all (Contatti Nativi Totali)", fontweight="bold", fontsize=10.5)
-ax.grid(True, linestyle=":", alpha=0.5)
-ax.legend(loc="upper right", fontsize=8.0)
+ax.set_xlabel("Simulation Time at 400 K (ns)", fontweight="bold", fontsize=10.2)
+ax.set_ylabel("Q: all-all (r = 0.79 vs Tm)", fontweight="bold", fontsize=10.2)
+ax.set_ylim(0.64, 1.03)
+ax.set_title("B. Global Native Contacts Q: all-all(t)", fontweight="bold", fontsize=11.5)
+ax.grid(True, linestyle=":", alpha=0.55)
+ax.legend(loc="upper right", fontsize=8.3)
 
-# Pannello C: Barplot Classi Chimiche Bekker et al. Table II
+# Panel C: Bekker Chemical Classes Barplot
 ax = axes[1, 0]
-classes = ["Q: hydrophilic-all\n(r = 0.84 con Tm)", "Q: all-all\n(r = 0.79 con Tm)", "Q: hydrophobic-small\n(r = 0.76 con Tm)"]
+classes = ["Q: hydrophilic-all\n(r = 0.84 vs Tm)", "Q: all-all\n(r = 0.79 vs Tm)", "Q: hydrophobic-small\n(r = 0.76 vs Tm)"]
 col_indices = [1, 0, 2]
 x = np.arange(len(classes))
 w = 0.80 / len(active_vars)
@@ -396,21 +356,22 @@ for i, vname in enumerate(active_vars):
     c_bots.extend([m - s for m, s in zip(means, stds)])
     offset = (i - (len(active_vars) - 1) / 2.0) * w
     bars = ax.bar(x + offset, means, width=w * 0.90, yerr=stds, capsize=3,
-                  color=VARIANT_COLORS[vname], label=VARIANT_LABELS[vname], edgecolor="black", linewidth=0.5)
+                  color=VARIANT_COLORS[vname], label=VARIANT_LABELS[vname], edgecolor=DARKBLUE, linewidth=0.7,
+                  error_kw={"ecolor": DARKBLUE, "lw": 0.9})
     for b, m, s in zip(bars, means, stds):
         ax.text(b.get_x() + b.get_width() / 2.0, m + s + 0.005, f"{m:.3f}",
-                ha="center", va="bottom", fontsize=7.0, rotation=90, fontweight="bold")
+                ha="center", va="bottom", fontsize=7.5, rotation=90, fontweight="bold", color=DARKBLUE)
 ax.set_xticks(x)
-ax.set_xticklabels(classes, fontweight="bold")
-ax.set_ylabel("Q-value Medio ± σ (Finestra Finale 30%)", fontweight="bold")
+ax.set_xticklabels(classes, fontweight="bold", fontsize=9.5)
+ax.set_ylabel("Mean Q-Value ± σ (Final 30%)", fontweight="bold", fontsize=10.2)
 ax.set_ylim(max(0.50, min(c_bots) - 0.06), min(1.04, max(c_tops) + 0.08))
-ax.set_title("C. Confronto per Classe Chimica (Bekker et al. 2019, Table II)", fontweight="bold", fontsize=10.5)
-ax.grid(True, axis="y", linestyle=":", alpha=0.5)
-ax.legend(loc="lower right", fontsize=7.8)
+ax.set_title("C. Native Contact Classes (Bekker et al. 2019)", fontweight="bold", fontsize=11.5)
+ax.grid(True, axis="y", linestyle=":", alpha=0.55)
+ax.legend(loc="lower right", fontsize=8.0)
 
-# Pannello D: Barplot per Regione Strutturale (Yang et al. 1998)
+# Panel D: Region-Resolved Barplot (Yang et al. 1998)
 ax = axes[1, 1]
-rep_labels = ["N-terminal\n(1–27)", "Repeat 1 (Critico)\n(28–60)", "Repeat 2\n(61–93)", "C-terminal\n(94–118)"]
+rep_labels = ["N-term\n(1–27)", "Repeat 1\n(28–60)", "Repeat 2\n(61–93)", "C-term\n(94–118)"]
 rep_cols = [3, 4, 5, 6]
 x = np.arange(len(rep_labels))
 d_tops, d_bots = [], []
@@ -422,111 +383,106 @@ for i, vname in enumerate(active_vars):
     d_bots.extend([m - s for m, s in zip(means, stds)])
     offset = (i - (len(active_vars) - 1) / 2.0) * w
     bars = ax.bar(x + offset, means, width=w * 0.90, yerr=stds, capsize=3,
-                  color=VARIANT_COLORS[vname], label=VARIANT_LABELS[vname], edgecolor="black", linewidth=0.5)
+                  color=VARIANT_COLORS[vname], label=VARIANT_LABELS[vname], edgecolor=DARKBLUE, linewidth=0.7,
+                  error_kw={"ecolor": DARKBLUE, "lw": 0.9})
     for b, m, s in zip(bars, means, stds):
         ax.text(b.get_x() + b.get_width() / 2.0, m + s + 0.005, f"{m:.3f}",
-                ha="center", va="bottom", fontsize=7.0, rotation=90, fontweight="bold")
-ax.axhline(0.60, color="#d62728", ls="--", lw=1.2, label="Soglia critica Q = 0.60")
+                ha="center", va="bottom", fontsize=7.5, rotation=90, fontweight="bold", color=DARKBLUE)
+ax.axhline(0.60, color=RED, ls="--", lw=1.4, label="Threshold Q = 0.60")
 ax.set_xticks(x)
-ax.set_xticklabels(rep_labels, fontweight="bold")
-ax.set_ylabel("Q-value per Regione ± σ (Finestra Finale 30%)", fontweight="bold")
+ax.set_xticklabels(rep_labels, fontweight="bold", fontsize=9.5)
+ax.set_ylabel("Regional Q-Value ± σ (Final 30%)", fontweight="bold", fontsize=10.2)
 ax.set_ylim(max(0.50, min(d_bots) - 0.06), min(1.04, max(d_tops) + 0.08))
-ax.set_title("D. Stabilità Risolta per Regione Strutturale (Yang et al. 1998)", fontweight="bold", fontsize=10.5)
-ax.grid(True, axis="y", linestyle=":", alpha=0.5)
-ax.legend(loc="lower right", fontsize=7.6)
+ax.set_title("D. Region-Resolved Stability (Yang et al. 1998)", fontweight="bold", fontsize=11.5)
+ax.grid(True, axis="y", linestyle=":", alpha=0.55)
+ax.legend(loc="lower right", fontsize=7.8)
 
-plt.tight_layout(rect=[0, 0, 1, 0.93])
+plt.tight_layout(rect=[0, 0, 1, 0.94])
 fig9_path = "06_presentation/fig9_matched_q_time_and_repeats.pdf"
-plt.savefig(fig9_path, dpi=300)
-plt.close(fig)
-print(f"[OK] Salvata figura comparativa: {fig9_path}")
+save_pdf_png(fig, fig9_path)
+print(f"[OK] Saved English comparative figure: {fig9_path} (+ transparent PNG)")
 
 
 # ==============================================================================
-# 3. FIGURA 10: 06_presentation/fig10_per_residue_delta_qi_and_rmsf.pdf
+# 3. FIGURE 10: 06_presentation/fig10_per_residue_delta_qi_and_rmsf.pdf
 # ==============================================================================
-fig, axes = plt.subplots(3, 1, figsize=(14.5, 10.6), sharex=True)
-fig.suptitle(
-    f"Analisi Risolta per Residuo (1–118) a 400 K ({seed_tag}): Guarigione dei Residui Instabili (Δ<Q_i>) e Soppressione dell'RMSF(Cα)",
-    fontsize=12.8, fontweight="bold", y=0.98
-)
+fig, axes = plt.subplots(3, 1, figsize=(14.6, 10.6), sharex=True)
+fig.suptitle(f"Per-Residue Stability & Flexibility at 400 K ({seed_tag})",
+             fontsize=14, fontweight="bold", y=0.98)
 
-wt_qi_stack = np.array([r["qi_vals"] for r in data_by_var["WT"]])
-wt_qi = np.mean(wt_qi_stack, axis=0)
+wt_qi = np.mean([r["qi_vals"] for r in data_by_var["WT"]], axis=0)
 res_ids = data_by_var["WT"][0]["res_ids"]
 
-# Pannello A: <Q_i>_400K per residuo con bande ± σ su WT e Triplo
+# Panel A: <Q_i> per residue
 ax = axes[0]
 for name, r1, r2, col in ANK_BOUNDS:
-    ax.axvspan(r1 - 0.5, r2 + 0.5, color=col, alpha=0.45, zorder=0)
+    ax.axvspan(r1 - 0.5, r2 + 0.5, color=col, alpha=0.40, zorder=0)
     if r2 < 118:
-        ax.axvline(r2 + 0.5, color="#7f7f7f", ls="--", lw=0.8)
-    ax.text((r1 + r2) / 2.0, 1.03, name, ha="center", va="top", fontsize=8.5, fontweight="bold")
+        ax.axvline(r2 + 0.5, color=MIDBLUE, ls="--", lw=0.85, alpha=0.65)
+    ax.text((r1 + r2) / 2.0, 1.03, name, ha="center", va="top", fontsize=9.0, fontweight="bold", color=DARKBLUE)
 
 for vname in ["WT", "K37L", "K37L_T103L", "K37L_H68G_T103L"]:
     if vname not in data_by_var:
         continue
     qmat = np.array([r["qi_vals"] for r in data_by_var[vname]])
     qi_m = np.mean(qmat, axis=0)
-    lw = 2.1 if vname in ("WT", "K37L_H68G_T103L") else 1.4
+    lw = 2.2 if vname in ("WT", "K37L_H68G_T103L") else 1.5
     ls = "--" if vname == "WT" else "-"
     ax.plot(res_ids, qi_m, color=VARIANT_COLORS[vname], lw=lw, ls=ls, label=VARIANT_LABELS[vname])
     if len(qmat) >= 2 and vname in ("WT", "K37L_H68G_T103L"):
         qi_sd = np.std(qmat, axis=0, ddof=1)
         ax.fill_between(res_ids, qi_m - qi_sd, qi_m + qi_sd, color=VARIANT_COLORS[vname], alpha=0.16)
 
-ax.axhline(0.60, color="#d62728", ls=":", lw=1.4, label="Soglia instabilità <Q_i> = 0.60")
-ax.set_ylabel("<Q_i>_400K", fontweight="bold")
-ax.set_ylim(0.25, 1.06)
+ax.axhline(0.60, color=RED, ls=":", lw=1.5, label="Critical threshold ⟨Qᵢ⟩ = 0.60")
+ax.set_ylabel("⟨Qᵢ⟩ at 400 K", fontweight="bold", fontsize=10.2)
+ax.set_ylim(0.25, 1.07)
 ax.set_xlim(0, 119)
-ax.set_title("A. Profilo dei Contatti Nativi <Q_i>_400K lungo i 118 Residui (media ± σ inter-seed)", fontweight="bold", fontsize=10.5)
-ax.grid(True, linestyle=":", alpha=0.5)
-ax.legend(loc="lower right", fontsize=8.3, ncol=3)
+ax.set_title("A. Per-Residue Native Contact Retention ⟨Qᵢ⟩ (Final 30%, μ ± σ)", fontweight="bold", fontsize=11.2)
+ax.grid(True, linestyle=":", alpha=0.55)
+ax.legend(loc="lower right", fontsize=8.5, ncol=3)
 
-# Pannello B: Δ<Q_i>_400K = <Q_i>_Triplo - <Q_i>_WT
+# Panel B: Δ<Q_i> = Triple - WT
 ax = axes[1]
 for name, r1, r2, col in ANK_BOUNDS:
-    ax.axvspan(r1 - 0.5, r2 + 0.5, color=col, alpha=0.45, zorder=0)
+    ax.axvspan(r1 - 0.5, r2 + 0.5, color=col, alpha=0.40, zorder=0)
     if r2 < 118:
-        ax.axvline(r2 + 0.5, color="#7f7f7f", ls="--", lw=0.8)
+        ax.axvline(r2 + 0.5, color=MIDBLUE, ls="--", lw=0.85, alpha=0.65)
 
 target_v = "K37L_H68G_T103L" if "K37L_H68G_T103L" in data_by_var else active_vars[-1]
 t_qi = np.mean([r["qi_vals"] for r in data_by_var[target_v]], axis=0)
 delta_qi = t_qi - wt_qi
-bar_cols = ["#2ca02c" if d >= 0 else "#d62728" for d in delta_qi]
-ax.bar(res_ids, delta_qi, color=bar_cols, width=0.8, alpha=0.85,
-       label=f"Δ<Q_i> ({VARIANT_LABELS[target_v]} − WT): Verde = Stabilizzato (+), Rosso = Ridotto (-)")
+bar_cols = [MIDBLUE if d >= 0 else RED for d in delta_qi]
+ax.bar(res_ids, delta_qi, color=bar_cols, width=0.8, alpha=0.88,
+       label="Δ⟨Qᵢ⟩ (Triple − WT): Blue = Stabilized (+), Red = Reduced (−)")
 if "K37L_T103L" in data_by_var:
     d_qi_dbl = np.mean([r["qi_vals"] for r in data_by_var["K37L_T103L"]], axis=0) - wt_qi
-    ax.plot(res_ids, d_qi_dbl, color="#1f77b4", lw=1.3, alpha=0.85, label="Δ<Q_i> (Doppio K37L+T103L − WT)")
-ax.axhline(0.0, color="black", lw=1.0)
+    ax.plot(res_ids, d_qi_dbl, color=DARKBLUE, lw=1.4, alpha=0.90, label="Δ⟨Qᵢ⟩ (Double − WT)")
+ax.axhline(0.0, color=DARKBLUE, lw=1.0)
 ymax_dq = max(0.24, float(np.max(np.abs(delta_qi))) * 1.28)
 for mr, mlabel in [(37, "K37L"), (68, "H68G"), (103, "T103L")]:
-    ax.axvline(mr, color="#2ca02c", ls="--", lw=1.1, alpha=0.8)
-    ax.text(mr, ymax_dq * 0.90, mlabel, ha="center", va="top", fontsize=8, fontweight="bold",
-            bbox=dict(boxstyle="round,pad=0.2", fc="#e6ffe6", ec="#2ca02c"))
-ax.set_ylabel("Δ<Q_i>_400K (Mut − WT)", fontweight="bold")
+    ax.axvline(mr, color=DARKBLUE, ls="--", lw=1.1, alpha=0.8)
+    ax.text(mr, ymax_dq * 0.90, mlabel, ha="center", va="top", fontsize=8.5, fontweight="bold", color=DARKBLUE,
+            bbox=dict(boxstyle="round,pad=0.2", fc=OFFWHITE, ec=DARKBLUE, lw=1.0))
+ax.set_ylabel("Δ⟨Qᵢ⟩ (Mut − WT)", fontweight="bold", fontsize=10.2)
 ax.set_ylim(-ymax_dq, ymax_dq)
-ax.set_title("B. Profilo Differenziale di Guarigione Strutturale Δ<Q_i>_400K rispetto al Wild-Type", fontweight="bold", fontsize=10.5)
-ax.grid(True, linestyle=":", alpha=0.5)
-ax.legend(loc="lower right", fontsize=8.3)
+ax.set_title("B. Per-Residue Native Contact Gain Δ⟨Qᵢ⟩ Relative to Wild-Type", fontweight="bold", fontsize=11.2)
+ax.grid(True, linestyle=":", alpha=0.55)
+ax.legend(loc="lower right", fontsize=8.6)
 
-# Pannello C: RMSF(Cα) sovrapposto per tutti i sistemi con bande ± σ su WT e Triplo
+# Panel C: Cα RMSF
 ax = axes[2]
 for name, r1, r2, col in ANK_BOUNDS:
-    ax.axvspan(r1 - 0.5, r2 + 0.5, color=col, alpha=0.45, zorder=0)
+    ax.axvspan(r1 - 0.5, r2 + 0.5, color=col, alpha=0.40, zorder=0)
     if r2 < 118:
-        ax.axvline(r2 + 0.5, color="#7f7f7f", ls="--", lw=0.8)
+        ax.axvline(r2 + 0.5, color=MIDBLUE, ls="--", lw=0.85, alpha=0.65)
 
 max_rmsf_y = 4.5
-rmsf_means_by_var = {}
 for vname in active_vars:
     rmat = np.array([r["rmsf_arr"][:, 1] for r in data_by_var[vname]])
     rmsf_m = np.mean(rmat, axis=0)
-    rmsf_means_by_var[vname] = rmsf_m
-    lw = 2.3 if vname in ("WT", "K37L_H68G_T103L") else 1.5
+    lw = 2.4 if vname in ("WT", "K37L_H68G_T103L") else 1.5
     ax.plot(res_ids, rmsf_m, color=VARIANT_COLORS[vname], lw=lw,
-            label=f"{VARIANT_LABELS[vname]} (media: {np.mean(rmsf_m):.2f} Å)")
+            label=f"{VARIANT_LABELS[vname]} (mean: {np.mean(rmsf_m):.2f} Å)")
     if len(rmat) >= 2 and vname in ("WT", "K37L_H68G_T103L"):
         rmsf_sd = np.std(rmat, axis=0, ddof=1)
         ax.fill_between(res_ids, np.maximum(0.0, rmsf_m - rmsf_sd), rmsf_m + rmsf_sd,
@@ -535,46 +491,30 @@ for vname in active_vars:
     else:
         max_rmsf_y = max(max_rmsf_y, float(np.max(rmsf_m)) * 1.12)
 
-# Annotazione dinamica su ASP 60 (nessun numero hardcoded!)
-if "K37L_H68G_T103L" in rmsf_means_by_var and "WT" in rmsf_means_by_var:
-    r60_tr = float(rmsf_means_by_var["K37L_H68G_T103L"][59])
-    r60_wt = float(rmsf_means_by_var["WT"][59])
-    r60_k37 = float(rmsf_means_by_var["K37L"][59]) if "K37L" in rmsf_means_by_var else r60_wt
-    ax.annotate(
-        f"Cerniera ASP 60 (Rep1–Rep2)\nWT: {r60_wt:.2f} Å | K37L: {r60_k37:.2f} Å → Triplo: {r60_tr:.2f} Å",
-        xy=(60, r60_tr), xytext=(36, max_rmsf_y * 0.78),
-        arrowprops=dict(arrowstyle="->", color="#6a3d9a", lw=1.5),
-        fontsize=8.3, fontweight="bold", color="#4b0082",
-        bbox=dict(boxstyle="round,pad=0.25", fc="#f5eef8", ec="#6a3d9a")
-    )
-
-ax.set_xlabel("Numero di Residuo (1–118)", fontweight="bold")
-ax.set_ylabel("RMSF Cα (Å)", fontweight="bold")
+ax.set_xlabel("Residue Number (1–118)", fontweight="bold", fontsize=10.5)
+ax.set_ylabel("Cα RMSF (Å)", fontweight="bold", fontsize=10.2)
 ax.set_ylim(0.0, max_rmsf_y)
-ax.set_title("C. Fluttuazione Atomica Locale RMSF(Cα) lungo la Sequenza (media ± σ inter-seed)", fontweight="bold", fontsize=10.5)
-ax.grid(True, linestyle=":", alpha=0.5)
-ax.legend(loc="upper right", fontsize=8.0, ncol=2)
+ax.set_title("C. Per-Residue Flexibility Cα RMSF (μ ± σ inter-seed)", fontweight="bold", fontsize=11.2)
+ax.grid(True, linestyle=":", alpha=0.55)
+ax.legend(loc="upper left", fontsize=8.3, ncol=2)
 
-plt.tight_layout(rect=[0, 0, 1, 0.94])
+plt.tight_layout(rect=[0, 0, 1, 0.95])
 fig10_path = "06_presentation/fig10_per_residue_delta_qi_and_rmsf.pdf"
-plt.savefig(fig10_path, dpi=300)
-plt.close(fig)
-print(f"[OK] Salvata figura per residuo: {fig10_path}")
+save_pdf_png(fig, fig10_path)
+print(f"[OK] Saved English per-residue figure: {fig10_path} (+ transparent PNG)")
 
 
 # ==============================================================================
-# 4. FIGURA 11: 06_presentation/fig11_epistatic_cycle_and_observables.pdf
+# 4. FIGURE 11: 06_presentation/fig11_epistatic_cycle_and_observables.pdf
 # ==============================================================================
 fig, axes = plt.subplots(2, 2, figsize=(14.8, 9.2))
-fig.suptitle(
-    f"Sintesi Multi-Metrica a 400 K ({seed_tag}): RMSD Globale vs Sito 3AAA, Compattezza (Rgyr/SASA), Residui Critici e FoldX vs MD",
-    fontsize=12.4, fontweight="bold", y=0.98
-)
+fig.suptitle(f"Multi-Metric Summary at 400 K ({seed_tag}): RMSD, Compactness, Critical Residues & FoldX vs MD",
+             fontsize=13.5, fontweight="bold", y=0.98)
 
 x = np.arange(len(active_vars))
 xlabels = [SHORT_XLABELS.get(v, v) for v in active_vars]
 
-# Pannello A: Backbone RMSD Globale vs Functional Mask 3AAA RMSD
+# Panel A: Global Backbone RMSD vs 3AAA Functional Mask RMSD
 ax = axes[0, 0]
 bb_means = [get_stat(data_by_var[v], "obs_win", 0)[0] for v in active_vars]
 bb_stds = [get_stat(data_by_var[v], "obs_win", 0)[1] for v in active_vars]
@@ -582,61 +522,65 @@ mk_means = [get_stat(data_by_var[v], "obs_win", 1)[0] for v in active_vars]
 mk_stds = [get_stat(data_by_var[v], "obs_win", 1)[1] for v in active_vars]
 
 w_bar = 0.36
-b1 = ax.bar(x - w_bar/2, bb_means, width=w_bar, yerr=bb_stds, capsize=3, color="#4c72b0", edgecolor="black", label="Backbone Globale (1–118)")
-b2 = ax.bar(x + w_bar/2, mk_means, width=w_bar, yerr=mk_stds, capsize=3, color="#55a868", edgecolor="black", label="Sito Funzionale 3AAA (24 res)")
+b1 = ax.bar(x - w_bar/2, bb_means, width=w_bar, yerr=bb_stds, capsize=3, color=MIDBLUE, edgecolor=DARKBLUE,
+            error_kw={"ecolor": DARKBLUE, "lw": 1.0}, label="Global Backbone (1–118)")
+b2 = ax.bar(x + w_bar/2, mk_means, width=w_bar, yerr=mk_stds, capsize=3, color=DARKBLUE, edgecolor=DARKBLUE,
+            error_kw={"ecolor": DARKBLUE, "lw": 1.0}, label="Functional Mask 3AAA (24 res)")
 top_a = max([m + s for m, s in zip(bb_means + mk_means, bb_stds + mk_stds)])
 for b, m, s in zip(b1, bb_means, bb_stds):
-    ax.text(b.get_x() + b.get_width()/2, m + s + top_a * 0.02, f"{m:.2f}Å", ha="center", va="bottom", fontsize=7.8, fontweight="bold")
+    ax.text(b.get_x() + b.get_width()/2, m + s + top_a * 0.02, f"{m:.2f}Å", ha="center", va="bottom", fontsize=8.2, fontweight="bold", color=MIDBLUE)
 for b, m, s in zip(b2, mk_means, mk_stds):
-    ax.text(b.get_x() + b.get_width()/2, m + s + top_a * 0.02, f"{m:.2f}Å", ha="center", va="bottom", fontsize=7.8, fontweight="bold", color="#1b611b")
+    ax.text(b.get_x() + b.get_width()/2, m + s + top_a * 0.02, f"{m:.2f}Å", ha="center", va="bottom", fontsize=8.2, fontweight="bold", color=DARKBLUE)
 ax.set_xticks(x)
-ax.set_xticklabels(xlabels, fontsize=8.5, fontweight="bold")
-ax.set_ylabel("RMSD Medio ± σ (Å)", fontweight="bold")
-ax.set_ylim(0, top_a * 1.24)
-ax.set_title("A. Tenuta Geometrica del Backbone e del Sito di Legame 3AAA", fontweight="bold", fontsize=10.5)
-ax.grid(True, axis="y", linestyle=":", alpha=0.5)
-ax.legend(loc="upper right", fontsize=8.3)
+ax.set_xticklabels(xlabels, fontsize=9.0, fontweight="bold")
+ax.set_ylabel("Mean RMSD ± σ (Å)", fontweight="bold", fontsize=10.2)
+ax.set_ylim(0, top_a * 1.25)
+ax.set_title("A. Backbone vs Functional Mask (3AAA) RMSD", fontweight="bold", fontsize=11.5)
+ax.grid(True, axis="y", linestyle=":", alpha=0.55)
+ax.legend(loc="upper right", fontsize=8.8)
 
-# Pannello B: SASA Totale e Raggio di Girazione Rgyr
+# Panel B: Total SASA & Radius of Gyration
 ax = axes[0, 1]
 sasa_means = [get_stat(data_by_var[v], "obs_win", 3)[0] for v in active_vars]
 sasa_stds = [get_stat(data_by_var[v], "obs_win", 3)[1] for v in active_vars]
 rgyr_means = [get_stat(data_by_var[v], "obs_win", 2)[0] for v in active_vars]
 
 bars = ax.bar(x, sasa_means, width=0.52, yerr=sasa_stds, capsize=3,
-              color=[VARIANT_COLORS[v] for v in active_vars], alpha=0.85, edgecolor="black")
+              color=[VARIANT_COLORS[v] for v in active_vars], alpha=0.92, edgecolor=DARKBLUE,
+              error_kw={"ecolor": DARKBLUE, "lw": 1.0})
 min_sasa = min([m - s for m, s in zip(sasa_means, sasa_stds)])
 max_sasa = max([m + s for m, s in zip(sasa_means, sasa_stds)])
 for b, m, s, rg in zip(bars, sasa_means, sasa_stds, rgyr_means):
     ax.text(b.get_x() + b.get_width()/2, m + s + 60, f"{m:.0f} Å²\n(Rg={rg:.2f}Å)",
-            ha="center", va="bottom", fontsize=7.6, fontweight="bold")
+            ha="center", va="bottom", fontsize=8.0, fontweight="bold", color=DARKBLUE)
 ax.set_xticks(x)
-ax.set_xticklabels(xlabels, fontsize=8.5, fontweight="bold")
-ax.set_ylabel("SASA Totale Media ± σ (Å²)", fontweight="bold")
-ax.set_ylim(max(5000, min_sasa - 600), max_sasa + 650)
-ax.set_title("B. Compattezza Globulare (Rgyr) e Riduzione della SASA a 400 K", fontweight="bold", fontsize=10.5)
-ax.grid(True, axis="y", linestyle=":", alpha=0.5)
+ax.set_xticklabels(xlabels, fontsize=9.0, fontweight="bold")
+ax.set_ylabel("Mean Total SASA ± σ (Å²)", fontweight="bold", fontsize=10.2)
+ax.set_ylim(max(5000, min_sasa - 600), max_sasa + 680)
+ax.set_title("B. Solvent Exposure (SASA) & Compactness (Rg)", fontweight="bold", fontsize=11.5)
+ax.grid(True, axis="y", linestyle=":", alpha=0.55)
 
-# Pannello C: Numero di Residui dello Scaffold Critici (<Q_i>_400K < 0.60) — CORRETTO!
+# Panel C: Critical Scaffold Residues (<Q_i> < 0.60)
 ax = axes[1, 0]
 unst60_means = [get_stat(data_by_var[v], "scaffold_unstable_60")[0] for v in active_vars]
 unst60_stds = [get_stat(data_by_var[v], "scaffold_unstable_60")[1] for v in active_vars]
 bars = ax.bar(x, unst60_means, width=0.52, yerr=unst60_stds, capsize=3,
-              color=[VARIANT_COLORS[v] for v in active_vars], alpha=0.85, edgecolor="black")
+              color=[VARIANT_COLORS[v] for v in active_vars], alpha=0.92, edgecolor=DARKBLUE,
+              error_kw={"ecolor": DARKBLUE, "lw": 1.0})
 top_c = max(10.0, max([m + s for m, s in zip(unst60_means, unst60_stds)]))
 for b, m, s in zip(bars, unst60_means, unst60_stds):
     diff = m - unst60_means[0]
-    d_str = f"({diff:+.1f})" if abs(diff) > 1e-6 else "(baseline)"
+    d_str = f"({diff:+.1f})" if abs(diff) > 1e-6 else "(WT)"
     ax.text(b.get_x() + b.get_width()/2, m + s + top_c * 0.025, f"{m:.1f} res\n{d_str}",
-            ha="center", va="bottom", fontsize=8.0, fontweight="bold")
+            ha="center", va="bottom", fontsize=8.4, fontweight="bold", color=DARKBLUE)
 ax.set_xticks(x)
-ax.set_xticklabels(xlabels, fontsize=8.5, fontweight="bold")
-ax.set_ylabel("N° Residui Scaffold Critici (<Q_i> < 0.60)", fontweight="bold")
+ax.set_xticklabels(xlabels, fontsize=9.0, fontweight="bold")
+ax.set_ylabel("Critical Scaffold Residues (⟨Qᵢ⟩ < 0.60)", fontweight="bold", fontsize=10.2)
 ax.set_ylim(0, top_c * 1.28)
-ax.set_title("C. Riduzione dei Residui Critici dello Scaffold (<Q_i>_400K < 0.60, μ ± σ)", fontweight="bold", fontsize=10.5)
-ax.grid(True, axis="y", linestyle=":", alpha=0.5)
+ax.set_title("C. Reduction of Critical Scaffold Residues (⟨Qᵢ⟩ < 0.60)", fontweight="bold", fontsize=11.5)
+ax.grid(True, axis="y", linestyle=":", alpha=0.55)
 
-# Pannello D: Correlazione Predizione Energetica Statica (ΔΔG FoldX) vs Stabilità Dinamica MD (Q-value 400 K)
+# Panel D: FoldX BuildModel ΔΔG vs MD Q_all
 ax = axes[1, 1]
 qa_vals_all, qa_sds_all = [], []
 for vname in active_vars:
@@ -645,31 +589,32 @@ for vname in active_vars:
     qp_m, _ = get_stat(data_by_var[vname], "q_win", 1)
     qa_vals_all.append(qa_m)
     qa_sds_all.append(qa_s)
-    ax.errorbar([ddg_m], [qa_m], xerr=[ddg_s], yerr=[qa_s], fmt="o", ms=9,
-                color=VARIANT_COLORS[vname], ecolor=VARIANT_COLORS[vname], capsize=4,
-                label=f"{VARIANT_LABELS[vname]} (Q_all={qa_m:.3f}, Q_phil={qp_m:.3f})")
-    ax.text(ddg_m, qa_m + qa_s + 0.0025, vname, ha="center", va="bottom", fontsize=7.8, fontweight="bold")
+    ax.errorbar([ddg_m], [qa_m], xerr=[ddg_s], yerr=[qa_s], fmt="o", ms=9.5,
+                color=VARIANT_COLORS[vname], markeredgecolor=DARKBLUE, markeredgewidth=0.9,
+                ecolor=DARKBLUE, elinewidth=1.0, capsize=4,
+                label=f"{VARIANT_LABELS[vname]} (Q_all={qa_m:.3f})")
+    ax.text(ddg_m, qa_m + qa_s + 0.0025, SHORT_XLABELS[vname].split("\n")[0], ha="center", va="bottom",
+            fontsize=8.5, fontweight="bold", color=DARKBLUE)
 
 ddg_arr = np.array([BUILDMODEL_DDG[v][0] for v in active_vars])
 qall_arr = np.array(qa_vals_all)
 if len(ddg_arr) >= 3:
     slope, intercept, r_val, _, _ = stats.linregress(ddg_arr, qall_arr)
     x_line = np.linspace(min(ddg_arr) - 0.5, 0.5, 50)
-    ax.plot(x_line, slope * x_line + intercept, color="#555555", ls="--", lw=1.3,
-            label=f"Trend lineare (r = {r_val:.2f})")
+    ax.plot(x_line, slope * x_line + intercept, color=MIDBLUE, ls="--", lw=1.4,
+            label=f"Linear trend (r = {r_val:.2f})")
 
-ymin_d = min(m - s for m, s in zip(qa_vals_all, qa_sds_all)) - 0.015
+ymin_d = min(m - s for m, s in zip(qa_vals_all, qa_sds_all)) - 0.014
 ymax_d = max(m + s for m, s in zip(qa_vals_all, qa_sds_all)) + 0.018
-ax.set_xlabel("ΔΔG FoldX BuildModel (kcal/mol, più negativo = più stabile)", fontweight="bold")
-ax.set_ylabel("Q: all-all Medio ± σ in MD a 400 K", fontweight="bold")
+ax.set_xlabel("FoldX BuildModel ΔΔG (kcal/mol, more negative = more stable)", fontweight="bold", fontsize=10.0)
+ax.set_ylabel("Mean Q: all-all ± σ at 400 K", fontweight="bold", fontsize=10.2)
 ax.set_ylim(ymin_d, ymax_d)
 ax.invert_xaxis()
-ax.set_title("D. Concordanza Design Energetico (FoldX BuildModel) vs Dinamica (MD 400 K)", fontweight="bold", fontsize=10.5)
-ax.grid(True, linestyle=":", alpha=0.5)
-ax.legend(loc="lower right", fontsize=7.4)
+ax.set_title("D. FoldX Energy Prediction vs 400 K MD Stability", fontweight="bold", fontsize=11.5)
+ax.grid(True, linestyle=":", alpha=0.55)
+ax.legend(loc="lower right", fontsize=8.0)
 
-plt.tight_layout(rect=[0, 0, 1, 0.93])
+plt.tight_layout(rect=[0, 0, 1, 0.94])
 fig11_path = "06_presentation/fig11_epistatic_cycle_and_observables.pdf"
-plt.savefig(fig11_path, dpi=300)
-plt.close(fig)
-print(f"[OK] Salvata figura sintetica multi-metrica: {fig11_path}")
+save_pdf_png(fig, fig11_path)
+print(f"[OK] Saved English multi-metric summary figure: {fig11_path} (+ transparent PNG)")

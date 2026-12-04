@@ -1,109 +1,22 @@
 ==========================================================================================
- REPORT MULTI-SEED (n = 3 seeds (μ ± σ inter-seed)): Wild-Type (2MYO) — 400 K
+ MULTI-SEED SUMMARY REPORT (n = 3 seeds, μ ± σ): Wild-Type (2MYO) — 400 K
 ==========================================================================================
-Repliche analizzate               : 3 (seeds: [1, 2, 3])
-Finestra finale (30%)             : 1.75–2.50 ns a 400 K | Confini: Yang et al. (1998)
+Replicas analyzed : 3 (seeds: [1, 2, 3])
+Analysis window   : Final 30% (1.75–2.50 ns at 400 K) | Regions: Yang et al. (1998)
 ------------------------------------------------------------------------------------------
- 1. METRICHE GLOBALI NELLA FINESTRA FINALE (30%) — MEDIA ± σ:
-    - Q: hydrophilic-all (Bekker r=0.84)   : 0.7349 ± 0.0019
-    - Q: all-all         (Bekker r=0.79)   : 0.7563 ± 0.0036
-    - Q: hydrophobic-small (r=0.76)        : 0.7060 ± 0.0088
-    - Backbone RMSD Globale                : 4.70 ± 0.88 Å
-    - Functional Mask 3AAA RMSD            : 5.28 ± 1.57 Å
-    - Raggio di Girazione (Rgyr)           : 15.18 ± 0.72 Å
-    - SASA Totale                          : 7856.5 ± 391.0 Å²
-    - % Alpha-Helix (STRIDE)               : 49.13 ± 1.43%
-    - H-Bonds Intra-Proteici (3.5 Å / 30°) : 44.5 ± 0.4
+  - Q: hydrophilic-all (Bekker r=0.84)   : 0.7349 ± 0.0019
+  - Q: all-all         (Bekker r=0.79)   : 0.7563 ± 0.0036
+  - Q: hydrophobic-small (r=0.76)        : 0.7060 ± 0.0088
+  - Global Backbone RMSD                 : 4.70 ± 0.88 Å
+  - Functional Mask 3AAA RMSD            : 5.28 ± 1.57 Å
+  - Radius of Gyration (Rg)              : 15.18 ± 0.72 Å
+  - Total SASA                           : 7856.5 ± 391.0 Å²
+  - α-Helix Content (STRIDE)             : 49.13 ± 1.43%
+  - Intra-Protein H-Bonds (3.5 Å / 30°)  : 44.5 ± 0.4
 ------------------------------------------------------------------------------------------
- 2. STABILITA' PER REGIONE STRUTTURALE (YANG ET AL. 1998) E INTERFACCE:
-    - Q_Nterm (res 1–27)                   : 0.7720 ± 0.0030
-    - Q_Rep1  (Ankyrin Rep 1, res 28–60)   : 0.6652 ± 0.0257
-    - Q_Rep2  (Ankyrin Rep 2, res 61–93)   : 0.7132 ± 0.0026
-    - Q_Cterm (res 94–118)                 : 0.7487 ± 0.0162
-    - Interfacce (N-R1 / R1-R2 / R2-C)     : 0.253 / 0.169 / 0.253
-------------------------------------------------------------------------------------------
- 3. VALORI LOCALI SUI SITI CHIAVE (37, 60, 68, 102, 103) — MEDIA ± σ:
-    - Residuo  37 (LYS): <Q_i> = 0.4553 ± 0.0503 | RMSF_CA = 1.85 ± 1.06 Å
-    - Residuo  60 (ASP): <Q_i> = 0.4134 ± 0.0737 | RMSF_CA = 1.91 ± 0.44 Å
-    - Residuo  68 (HSD): <Q_i> = 0.7404 ± 0.0616 | RMSF_CA = 2.99 ± 1.01 Å
-    - Residuo 102 (LEU): <Q_i> = 0.5997 ± 0.0935 | RMSF_CA = 3.25 ± 0.99 Å
-    - Residuo 103 (THR): <Q_i> = 0.5713 ± 0.0242 | RMSF_CA = 3.02 ± 0.44 Å
-------------------------------------------------------------------------------------------
- 4. DETTAGLIO PER SINGOLO SEED:
-    Seed     Q_all     Q_phil    Q_Rep1    RMSD_BB   3AAA     Rgyr     SASA      H-Bonds   Unst<.60
-    s1       0.7521    0.7337    0.6383    5.25      6.44     15.83    8203      44.6      20
-    s2       0.7578    0.7371    0.6896    3.68      3.49     14.41    7433      44.7      20
-    s3       0.7589    0.7340    0.6678    5.18      5.90     15.29    7934      44.1      19
-------------------------------------------------------------------------------------------
- 5. RESIDUI SCAFFOLD INSTABILI (media per replica: <0.60 = 19.7±0.6, <0.75 = 66.7±2.5):
-    * Res   6 (PHE) -> <Q_i> = 0.6830 ± 0.0190 [DEBOLE  <0.75] (RMSF = 1.57±0.50 Å)
-    * Res  10 (LEU) -> <Q_i> = 0.6479 ± 0.0530 [DEBOLE  <0.75] (RMSF = 1.89±1.18 Å)
-    * Res  13 (GLY) -> <Q_i> = 0.6870 ± 0.0405 [DEBOLE  <0.75] (RMSF = 2.33±1.56 Å)
-    * Res  15 (LEU) -> <Q_i> = 0.6744 ± 0.0298 [DEBOLE  <0.75] (RMSF = 1.73±0.76 Å)
-    * Res  19 (LYS) -> <Q_i> = 0.7210 ± 0.0457 [DEBOLE  <0.75] (RMSF = 1.45±0.26 Å)
-    * Res  21 (TYR) -> <Q_i> = 0.6376 ± 0.0151 [DEBOLE  <0.75] (RMSF = 1.50±0.28 Å)
-    * Res  22 (VAL) -> <Q_i> = 0.7183 ± 0.0119 [DEBOLE  <0.75] (RMSF = 1.50±0.17 Å)
-    * Res  24 (LYS) -> <Q_i> = 0.7368 ± 0.0329 [DEBOLE  <0.75] (RMSF = 2.26±0.33 Å)
-    * Res  25 (GLY) -> <Q_i> = 0.6711 ± 0.0150 [DEBOLE  <0.75] (RMSF = 2.30±0.41 Å)
-    * Res  26 (GLU) -> <Q_i> = 0.6580 ± 0.0385 [DEBOLE  <0.75] (RMSF = 2.60±0.33 Å)
-    * Res  27 (ASP) -> <Q_i> = 0.6153 ± 0.0323 [DEBOLE  <0.75] (RMSF = 2.12±0.64 Å)
-    * Res  28 (VAL) -> <Q_i> = 0.6489 ± 0.0079 [DEBOLE  <0.75] (RMSF = 1.85±0.49 Å)
-    * Res  31 (THR) -> <Q_i> = 0.7485 ± 0.0241 [DEBOLE  <0.75] (RMSF = 2.13±0.97 Å)
-    * Res  32 (LEU) -> <Q_i> = 0.5693 ± 0.0144 [CRITICO <0.60] (RMSF = 2.13±1.01 Å)
-    * Res  33 (GLU) -> <Q_i> = 0.4843 ± 0.0261 [CRITICO <0.60] (RMSF = 2.99±1.26 Å)
-    * Res  35 (GLY) -> <Q_i> = 0.7479 ± 0.0178 [DEBOLE  <0.75] (RMSF = 3.01±1.44 Å)
-    * Res  37 (LYS) -> <Q_i> = 0.4553 ± 0.0503 [CRITICO <0.60] (RMSF = 1.85±1.06 Å)
-    * Res  38 (PRO) -> <Q_i> = 0.7214 ± 0.0632 [DEBOLE  <0.75] (RMSF = 1.47±0.69 Å)
-    * Res  39 (LEU) -> <Q_i> = 0.5974 ± 0.0507 [CRITICO <0.60] (RMSF = 1.51±0.55 Å)
-    * Res  40 (HSD) -> <Q_i> = 0.5115 ± 0.0509 [CRITICO <0.60] (RMSF = 1.79±0.71 Å)
-    * Res  42 (ALA) -> <Q_i> = 0.6820 ± 0.0762 [DEBOLE  <0.75] (RMSF = 1.54±0.54 Å)
-    * Res  43 (ALA) -> <Q_i> = 0.7024 ± 0.0520 [DEBOLE  <0.75] (RMSF = 1.97±0.82 Å)
-    * Res  46 (GLY) -> <Q_i> = 0.5494 ± 0.0776 [CRITICO <0.60] (RMSF = 2.01±0.52 Å)
-    * Res  48 (LEU) -> <Q_i> = 0.4759 ± 0.0313 [CRITICO <0.60] (RMSF = 2.35±1.36 Å)
-    * Res  49 (GLU) -> <Q_i> = 0.6497 ± 0.0099 [DEBOLE  <0.75] (RMSF = 1.93±0.63 Å)
-    * Res  50 (ILE) -> <Q_i> = 0.6226 ± 0.0546 [DEBOLE  <0.75] (RMSF = 1.44±0.42 Å)
-    * Res  51 (LEU) -> <Q_i> = 0.5274 ± 0.0121 [CRITICO <0.60] (RMSF = 1.32±0.59 Å)
-    * Res  52 (GLU) -> <Q_i> = 0.7383 ± 0.0128 [DEBOLE  <0.75] (RMSF = 1.45±0.41 Å)
-    * Res  53 (PHE) -> <Q_i> = 0.6413 ± 0.0201 [DEBOLE  <0.75] (RMSF = 1.22±0.26 Å)
-    * Res  54 (LEU) -> <Q_i> = 0.6747 ± 0.0114 [DEBOLE  <0.75] (RMSF = 1.21±0.26 Å)
-    * Res  55 (LEU) -> <Q_i> = 0.6750 ± 0.0137 [DEBOLE  <0.75] (RMSF = 1.60±0.45 Å)
-    * Res  56 (LEU) -> <Q_i> = 0.7150 ± 0.0148 [DEBOLE  <0.75] (RMSF = 1.70±0.37 Å)
-    * Res  57 (LYS) -> <Q_i> = 0.6227 ± 0.0152 [DEBOLE  <0.75] (RMSF = 1.54±0.22 Å)
-    * Res  59 (ALA) -> <Q_i> = 0.5934 ± 0.0999 [CRITICO <0.60] (RMSF = 2.16±0.82 Å)
-    * Res  60 (ASP) -> <Q_i> = 0.4134 ± 0.0737 [CRITICO <0.60] (RMSF = 1.91±0.44 Å)
-    * Res  61 (ILE) -> <Q_i> = 0.4731 ± 0.0347 [CRITICO <0.60] (RMSF = 2.32±0.42 Å)
-    * Res  62 (ASN) -> <Q_i> = 0.5810 ± 0.0514 [CRITICO <0.60] (RMSF = 2.94±0.99 Å)
-    * Res  63 (ALA) -> <Q_i> = 0.7264 ± 0.0114 [DEBOLE  <0.75] (RMSF = 3.02±0.99 Å)
-    * Res  64 (PRO) -> <Q_i> = 0.5345 ± 0.0101 [CRITICO <0.60] (RMSF = 3.26±0.95 Å)
-    * Res  65 (ASP) -> <Q_i> = 0.6638 ± 0.0243 [DEBOLE  <0.75] (RMSF = 3.46±1.02 Å)
-    * Res  68 (HSD) -> <Q_i> = 0.7404 ± 0.0616 [DEBOLE  <0.75] (RMSF = 2.99±1.01 Å)
-    * Res  70 (THR) -> <Q_i> = 0.5863 ± 0.0149 [CRITICO <0.60] (RMSF = 2.32±0.69 Å)
-    * Res  71 (PRO) -> <Q_i> = 0.6288 ± 0.0131 [DEBOLE  <0.75] (RMSF = 2.23±0.71 Å)
-    * Res  72 (LEU) -> <Q_i> = 0.6694 ± 0.0167 [DEBOLE  <0.75] (RMSF = 1.75±0.39 Å)
-    * Res  73 (LEU) -> <Q_i> = 0.6804 ± 0.0416 [DEBOLE  <0.75] (RMSF = 1.82±0.48 Å)
-    * Res  74 (SER) -> <Q_i> = 0.6768 ± 0.0341 [DEBOLE  <0.75] (RMSF = 2.31±0.75 Å)
-    * Res  76 (VAL) -> <Q_i> = 0.7147 ± 0.0500 [DEBOLE  <0.75] (RMSF = 1.78±0.36 Å)
-    * Res  81 (VAL) -> <Q_i> = 0.6462 ± 0.0232 [DEBOLE  <0.75] (RMSF = 2.04±0.78 Å)
-    * Res  83 (CYS) -> <Q_i> = 0.6495 ± 0.0110 [DEBOLE  <0.75] (RMSF = 2.15±0.44 Å)
-    * Res  84 (VAL) -> <Q_i> = 0.7489 ± 0.0503 [DEBOLE  <0.75] (RMSF = 1.59±0.26 Å)
-    * Res  86 (LEU) -> <Q_i> = 0.6984 ± 0.0078 [DEBOLE  <0.75] (RMSF = 1.53±0.43 Å)
-    * Res  87 (LEU) -> <Q_i> = 0.7452 ± 0.0180 [DEBOLE  <0.75] (RMSF = 1.64±0.18 Å)
-    * Res  88 (LEU) -> <Q_i> = 0.6319 ± 0.0686 [DEBOLE  <0.75] (RMSF = 1.61±0.24 Å)
-    * Res  90 (LYS) -> <Q_i> = 0.7204 ± 0.0465 [DEBOLE  <0.75] (RMSF = 1.95±0.41 Å)
-    * Res  91 (GLY) -> <Q_i> = 0.6585 ± 0.1075 [DEBOLE  <0.75] (RMSF = 2.56±0.24 Å)
-    * Res  92 (ALA) -> <Q_i> = 0.6331 ± 0.0255 [DEBOLE  <0.75] (RMSF = 2.39±0.09 Å)
-    * Res  93 (ASP) -> <Q_i> = 0.5750 ± 0.0677 [CRITICO <0.60] (RMSF = 2.42±0.44 Å)
-    * Res  94 (LYS) -> <Q_i> = 0.5483 ± 0.0257 [CRITICO <0.60] (RMSF = 2.45±0.37 Å)
-    * Res  95 (THR) -> <Q_i> = 0.5905 ± 0.0652 [CRITICO <0.60] (RMSF = 3.35±0.09 Å)
-    * Res  96 (VAL) -> <Q_i> = 0.6606 ± 0.0538 [DEBOLE  <0.75] (RMSF = 3.29±0.69 Å)
-    * Res  97 (LYS) -> <Q_i> = 0.4155 ± 0.0205 [CRITICO <0.60] (RMSF = 2.90±0.53 Å)
-    * Res 101 (GLY) -> <Q_i> = 0.5931 ± 0.1173 [CRITICO <0.60] (RMSF = 3.41±0.92 Å)
-    * Res 102 (LEU) -> <Q_i> = 0.5997 ± 0.0935 [CRITICO <0.60] (RMSF = 3.25±0.99 Å)
-    * Res 103 (THR) -> <Q_i> = 0.5713 ± 0.0242 [CRITICO <0.60] (RMSF = 3.02±0.44 Å)
-    * Res 104 (ALA) -> <Q_i> = 0.6557 ± 0.0386 [DEBOLE  <0.75] (RMSF = 2.64±0.78 Å)
-    * Res 105 (LEU) -> <Q_i> = 0.6779 ± 0.0951 [DEBOLE  <0.75] (RMSF = 2.31±0.85 Å)
-    * Res 107 (ALA) -> <Q_i> = 0.6512 ± 0.0188 [DEBOLE  <0.75] (RMSF = 2.71±0.24 Å)
-    * Res 108 (THR) -> <Q_i> = 0.7311 ± 0.0231 [DEBOLE  <0.75] (RMSF = 2.32±0.20 Å)
-    * Res 113 (ILE) -> <Q_i> = 0.7158 ± 0.0185 [DEBOLE  <0.75] (RMSF = 2.07±0.22 Å)
-    * Res 114 (LYS) -> <Q_i> = 0.6847 ± 0.0336 [DEBOLE  <0.75] (RMSF = 1.97±0.42 Å)
+ PER-SEED BREAKDOWN:
+  Seed     Q_all     Q_phil    Q_Rep1    RMSD_BB   3AAA     Rg       SASA      H-Bonds   Crit<.60
+  s1       0.7521    0.7337    0.6383    5.25      6.44     15.83    8203      44.6      20
+  s2       0.7578    0.7371    0.6896    3.68      3.49     14.41    7433      44.7      20
+  s3       0.7589    0.7340    0.6678    5.18      5.90     15.29    7934      44.1      19
 ==========================================================================================

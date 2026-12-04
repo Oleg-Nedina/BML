@@ -1,46 +1,35 @@
 #!/usr/bin/env python3
 """
 10_plot_single_runs_400K.py
-Genera i plot e il report numerico SEPARATI (con aggregazione multi-seed μ ± σ
-e dettaglio per singolo seed s1/s2/s3!) per ogni sistema simulato a 400 K:
-  - WT               (Wild-Type 2MYO)                -> 05_analysis/single_runs/00_WT/
-  - K37L             (Mutante Singolo Repeat 1)      -> 05_analysis/single_runs/01_K37L/
-  - T103L            (Mutante Singolo C-terminal)    -> 05_analysis/single_runs/02_T103L/
-  - K37L_T103L       (Doppio Mutante K37L+T103L)     -> 05_analysis/single_runs/03_K37L_T103L/
-  - K37L_H68G_T103L  (Triplo Mutante K37L+H68G+T103L)-> 05_analysis/single_runs/04_K37L_H68G_T103L/
-  - (Opzionale: H68G se presente)
-
-Per OGNI variante disponibile in 05_analysis/<VARIANT>_s*_*, crea nella sua cartella dedicata:
-  1. <VARIANT>_01_dynamics_overview.pdf          (Singoli seed + μ ± σ: RMSD, 3AAA, Rgyr, SASA, %α, H-Bonds)
-  2. <VARIANT>_02_qvalue_repeats_and_classes.pdf (Singoli seed + μ ± σ: Q classi Bekker e 4 regioni Yang 1998)
-  3. <VARIANT>_03_per_residue_qi_and_rmsf.pdf    (<Q_i>_400K con barre ± σ e RMSF Cα con banda ± σ)
-  4. <VARIANT>_summary_report.txt                (Report numerico μ ± σ inter-seed + tabella per seed s1/s2/s3)
-
-Esecuzione dalla cartella BML/:
-  python3 scripts/10_plot_single_runs_400K.py
+Generates 100% English per-variant multi-seed (μ ± σ + individual seeds) plots
+and summary reports inside 05_analysis/single_runs/<folder>/.
 """
 
 import os
+import sys
 import re
 import glob
 import numpy as np
 import matplotlib.pyplot as plt
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from palette_style import (
+    apply_figma_style, save_pdf_png,
+    RED, OFFWHITE, LIGHTBLUE, SKYBLUE, MIDBLUE, DARKBLUE, SLATE,
+    VARIANT_COLORS, REGION_FILLS, REGION_COLORS,
+)
+apply_figma_style()
+
 RUN_SPECS = [
-    ("WT",              "00_WT",              "Wild-Type (2MYO) — 400 K",                              [],             "#d62728"),
-    ("K37L",            "01_K37L",            "Simulazione 1: Mutante Singolo K37L (Repeat 1) — 400 K", [37],           "#1f77b4"),
-    ("T103L",           "02_T103L",           "Simulazione 2: Mutante Singolo T103L (C-terminal) — 400 K", [103],       "#ff7f0e"),
-    ("K37L_T103L",      "03_K37L_T103L",      "Simulazione 3: Doppio Mutante K37L+T103L — 400 K",       [37, 103],      "#2ca02c"),
-    ("K37L_H68G_T103L", "04_K37L_H68G_T103L", "Simulazione 4: Triplo Mutante K37L+H68G+T103L — 400 K",  [37, 68, 103],  "#6a3d9a"),
-    ("H68G",            "05_H68G",            "Simulazione Extra: Mutante Singolo H68G (Repeat 2) — 400 K", [68],       "#17becf"),
+    ("WT",              "00_WT",              "Wild-Type (2MYO) — 400 K",                            [],            VARIANT_COLORS["WT"]),
+    ("K37L",            "01_K37L",            "Single Mutant K37L (Repeat 1) — 400 K",               [37],          VARIANT_COLORS["K37L"]),
+    ("T103L",           "02_T103L",           "Single Mutant T103L (C-terminal) — 400 K",            [103],         VARIANT_COLORS["T103L"]),
+    ("K37L_T103L",      "03_K37L_T103L",      "Double Mutant K37L+T103L — 400 K",                    [37, 103],     VARIANT_COLORS["K37L_T103L"]),
+    ("K37L_H68G_T103L", "04_K37L_H68G_T103L", "Triple Mutant K37L+H68G+T103L — 400 K",               [37, 68, 103], VARIANT_COLORS["K37L_H68G_T103L"]),
+    ("H68G",            "05_H68G",            "Single Mutant H68G (Repeat 2) — 400 K",               [68],          VARIANT_COLORS["H68G"]),
 ]
 
-ANK_BOUNDS = [
-    ("N-term (1–27)",    1,  27, "#e8f4f8"),
-    ("Repeat 1 (28–60)", 28, 60, "#fff2e6"),
-    ("Repeat 2 (61–93)", 61, 93, "#eef8e8"),
-    ("C-term (94–118)",  94, 118, "#f5eef8"),
-]
+ANK_BOUNDS = REGION_FILLS
 
 
 def _seed_sort_key(path):
@@ -50,12 +39,12 @@ def _seed_sort_key(path):
 
 def add_ank_shading(ax, ymin, ymax, label_top=True):
     for name, r1, r2, col in ANK_BOUNDS:
-        ax.axvspan(r1 - 0.5, r2 + 0.5, color=col, alpha=0.45, zorder=0)
+        ax.axvspan(r1 - 0.5, r2 + 0.5, color=col, alpha=0.40, zorder=0)
         if r2 < 118:
-            ax.axvline(r2 + 0.5, color="#7f7f7f", linestyle="--", linewidth=0.8, alpha=0.7)
+            ax.axvline(r2 + 0.5, color=MIDBLUE, linestyle="--", linewidth=0.85, alpha=0.65)
         if label_top:
             ax.text((r1 + r2) / 2.0, ymax - 0.03 * (ymax - ymin), name,
-                    ha="center", va="top", fontsize=8.5, fontweight="bold", color="#333333")
+                    ha="center", va="top", fontsize=9.0, fontweight="bold", color=DARKBLUE)
 
 
 def stat_reps(reps, key, col=None):
@@ -150,166 +139,150 @@ def process_variant(vname, folder_name, title_label, mut_resids, main_color):
         return False
 
     n_s = len(reps)
-    seed_lbl = f"n = {n_s} seeds (μ ± σ inter-seed)" if n_s >= 2 else "Seed 1 (n = 1)"
+    seed_lbl = f"n = {n_s} seeds, μ ± σ" if n_s >= 2 else "n = 1 seed"
     hb_tag = "3.5 Å / 30°" if all(r["hb_is_35"] for r in reps) else "VMD default"
 
     out_dir = os.path.join("05_analysis", "single_runs", folder_name)
     os.makedirs(out_dir, exist_ok=True)
     t_win_start = 1.75
 
-    # ==========================================================================
-    # PLOT 1: <VARIANT>_01_dynamics_overview.pdf (4 pannelli temporali multi-seed)
-    # ==========================================================================
+    # PLOT 1: Global dynamics overview
     fig, axes = plt.subplots(2, 2, figsize=(13.8, 8.6), sharex=True)
-    fig.suptitle(f"{title_label} ({seed_lbl})\nEvoluzione Strutturale Globale (2.5 ns, CHARMM36m + TIP3P)",
-                 fontsize=12.8, fontweight="bold", y=0.98)
+    fig.suptitle(f"{title_label} ({seed_lbl}) — Global Dynamics Overview",
+                 fontsize=13.2, fontweight="bold", y=0.98)
 
-    # Pannello A: Backbone RMSD & 3AAA Functional Mask RMSD
     ax = axes[0, 0]
-    ax.axvspan(t_win_start, 2.50, color="#fff8dc", alpha=0.8, label="Finestra finale 30% (1.75–2.50 ns)")
+    ax.axvspan(t_win_start, 2.50, color=LIGHTBLUE, alpha=0.25, label="Final 30% window (1.75–2.50 ns)")
     t_ns, m_bb, s_bb, mat_bb = stack_ts(reps, "obs", 1)
     _, m_mk, s_mk, mat_mk = stack_ts(reps, "obs", 2)
     for row in mat_bb:
         ax.plot(t_ns, row, color=main_color, lw=0.75, alpha=0.25)
     for row in mat_mk:
-        ax.plot(t_ns, row, color="#2b5c8f", lw=0.70, ls="--", alpha=0.22)
+        ax.plot(t_ns, row, color=MIDBLUE, lw=0.70, ls="--", alpha=0.22)
     bb_m, bb_s = stat_reps(reps, "obs_win", 0)
     mk_m, mk_s = stat_reps(reps, "obs_win", 1)
-    ax.plot(t_ns, m_bb, color=main_color, lw=2.0, label=f"Backbone Globale (fin: {bb_m:.2f} ± {bb_s:.2f} Å)")
+    ax.plot(t_ns, m_bb, color=main_color, lw=2.2, label=f"Global Backbone (final: {bb_m:.2f} ± {bb_s:.2f} Å)")
     if n_s >= 2:
         ax.fill_between(t_ns, m_bb - s_bb, m_bb + s_bb, color=main_color, alpha=0.16)
-    ax.plot(t_ns, m_mk, color="#2b5c8f", lw=1.7, ls="--", label=f"Sito Funzionale 3AAA (fin: {mk_m:.2f} ± {mk_s:.2f} Å)")
+    ax.plot(t_ns, m_mk, color=MIDBLUE, lw=1.9, ls="--", label=f"Functional Mask 3AAA (final: {mk_m:.2f} ± {mk_s:.2f} Å)")
     if n_s >= 2:
-        ax.fill_between(t_ns, m_mk - s_mk, m_mk + s_mk, color="#2b5c8f", alpha=0.14)
-    ax.set_ylabel("RMSD rispetto a Frame 0 (Å)", fontweight="bold")
-    ax.set_title("A. Deviazione del Backbone (Globale vs Sito 3AAA)", fontweight="bold", fontsize=10.5)
-    ax.grid(True, linestyle=":", alpha=0.5)
-    ax.legend(loc="upper left", fontsize=8.3)
+        ax.fill_between(t_ns, m_mk - s_mk, m_mk + s_mk, color=MIDBLUE, alpha=0.14)
+    ax.set_ylabel("RMSD vs Frame 0 (Å)", fontweight="bold")
+    ax.set_title("A. Backbone vs Functional Mask (3AAA) RMSD", fontweight="bold", fontsize=11.0)
+    ax.grid(True, linestyle=":", alpha=0.55)
+    ax.legend(loc="upper left", fontsize=8.6)
 
-    # Pannello B: Raggio di Girazione (Rgyr) e SASA
     ax = axes[0, 1]
-    ax.axvspan(t_win_start, 2.50, color="#fff8dc", alpha=0.8)
-    t_ns, m_rg, s_rg, mat_rg = stack_ts(reps, "obs", 3)
-    _, m_sa, s_sa, mat_sa = stack_ts(reps, "obs", 4)
+    ax.axvspan(t_win_start, 2.50, color=LIGHTBLUE, alpha=0.25)
+    t_ns, m_rg, s_rg, _ = stack_ts(reps, "obs", 3)
+    _, m_sa, s_sa, _ = stack_ts(reps, "obs", 4)
     rg_m, rg_s = stat_reps(reps, "obs_win", 2)
     sa_m, sa_s = stat_reps(reps, "obs_win", 3)
-    ax.plot(t_ns, m_rg, color="#d95f02", lw=2.0, label=f"Rgyr (fin: {rg_m:.2f} ± {rg_s:.2f} Å)")
+    ax.plot(t_ns, m_rg, color=DARKBLUE, lw=2.0, label=f"Rg (final: {rg_m:.2f} ± {rg_s:.2f} Å)")
     if n_s >= 2:
-        ax.fill_between(t_ns, m_rg - s_rg, m_rg + s_rg, color="#d95f02", alpha=0.16)
-    ax.set_ylabel("Raggio di Girazione Rgyr (Å)", fontweight="bold", color="#d95f02")
-    ax.set_title("B. Compattezza Globulare (Rgyr) ed Esposizione al Solvente (SASA)", fontweight="bold", fontsize=10.5)
-    ax.grid(True, linestyle=":", alpha=0.5)
+        ax.fill_between(t_ns, m_rg - s_rg, m_rg + s_rg, color=DARKBLUE, alpha=0.16)
+    ax.set_ylabel("Radius of Gyration Rg (Å)", fontweight="bold", color=DARKBLUE)
+    ax.set_title("B. Compactness (Rg) & Solvent Exposure (SASA)", fontweight="bold", fontsize=11.0)
+    ax.grid(True, linestyle=":", alpha=0.55)
     ax2 = ax.twinx()
-    ax2.plot(t_ns, m_sa, color="#7570b3", lw=1.5, alpha=0.85, label=f"SASA (fin: {sa_m:.0f} ± {sa_s:.0f} Å²)")
+    ax2.plot(t_ns, m_sa, color=RED, lw=1.6, alpha=0.88, label=f"SASA (final: {sa_m:.0f} ± {sa_s:.0f} Å²)")
     if n_s >= 2:
-        ax2.fill_between(t_ns, m_sa - s_sa, m_sa + s_sa, color="#7570b3", alpha=0.14)
-    ax2.set_ylabel("SASA Totale (Å²)", fontweight="bold", color="#7570b3")
+        ax2.fill_between(t_ns, m_sa - s_sa, m_sa + s_sa, color=RED, alpha=0.14)
+    ax2.set_ylabel("Total SASA (Å²)", fontweight="bold", color=RED)
     lines1, labels1 = ax.get_legend_handles_labels()
     lines2, labels2 = ax2.get_legend_handles_labels()
-    ax.legend(lines1 + lines2, labels1 + labels2, loc="upper left", fontsize=8.3)
+    ax.legend(lines1 + lines2, labels1 + labels2, loc="upper left", fontsize=8.6)
 
-    # Pannello C: % Alpha-Helix (STRIDE)
     ax = axes[1, 0]
-    ax.axvspan(t_win_start, 2.50, color="#fff8dc", alpha=0.8)
+    ax.axvspan(t_win_start, 2.50, color=LIGHTBLUE, alpha=0.25)
     t_ns, m_al, s_al, mat_al = stack_ts(reps, "obs", 5)
     m_al_p, s_al_p = m_al * 100.0, s_al * 100.0
     for row in mat_al:
-        ax.plot(t_ns, row * 100.0, color="#1b9e77", lw=0.75, alpha=0.22)
+        ax.plot(t_ns, row * 100.0, color=MIDBLUE, lw=0.75, alpha=0.22)
     al_m, al_s = stat_reps(reps, "obs_win", 4)
-    ax.plot(t_ns, m_al_p, color="#1b9e77", lw=1.9, label=f"% α-Helix STRIDE (fin: {al_m*100:.1f} ± {al_s*100:.1f}%)")
+    ax.plot(t_ns, m_al_p, color=MIDBLUE, lw=2.1, label=f"α-Helix STRIDE (final: {al_m*100:.1f} ± {al_s*100:.1f}%)")
     if n_s >= 2:
-        ax.fill_between(t_ns, m_al_p - s_al_p, m_al_p + s_al_p, color="#1b9e77", alpha=0.16)
-    ax.axhline(45.8, color="#555555", ls=":", lw=1.1, label="Riferimento WT 300 K (45.8%)")
-    ax.set_xlabel("Tempo di Simulazione (ns)", fontweight="bold")
-    ax.set_ylabel("Contenuto Elicoidale (%)", fontweight="bold")
+        ax.fill_between(t_ns, m_al_p - s_al_p, m_al_p + s_al_p, color=MIDBLUE, alpha=0.16)
+    ax.axhline(45.8, color=RED, ls=":", lw=1.2, label="WT 300 K reference (45.8%)")
+    ax.set_xlabel("Simulation Time (ns)", fontweight="bold")
+    ax.set_ylabel("α-Helix Content (%)", fontweight="bold")
     ax.set_ylim(20, 68)
-    ax.set_title("C. Tenuta della Struttura Secondaria α-Elicoidale (STRIDE)", fontweight="bold", fontsize=10.5)
-    ax.grid(True, linestyle=":", alpha=0.5)
-    ax.legend(loc="lower left", fontsize=8.3)
+    ax.set_title("C. Secondary Structure Preservation (STRIDE α-Helix)", fontweight="bold", fontsize=11.0)
+    ax.grid(True, linestyle=":", alpha=0.55)
+    ax.legend(loc="lower left", fontsize=8.6)
 
-    # Pannello D: Legami a Idrogeno Intra-Proteici (H-Bonds)
     ax = axes[1, 1]
-    ax.axvspan(t_win_start, 2.50, color="#fff8dc", alpha=0.8)
+    ax.axvspan(t_win_start, 2.50, color=LIGHTBLUE, alpha=0.25)
     if all(r["hb"] is not None for r in reps):
         t_hb, m_hb, s_hb, mat_hb = stack_ts(reps, "hb", 1)
         hb_m, hb_s = stat_reps(reps, "hb_win")
         k = np.ones(15) / 15.0
         for row in mat_hb:
-            ax.plot(t_hb[8:-8], np.convolve(row, k, mode="same")[8:-8], color="#e7298a", lw=0.75, alpha=0.25)
+            ax.plot(t_hb[8:-8], np.convolve(row, k, mode="same")[8:-8], color=DARKBLUE, lw=0.75, alpha=0.25)
         m_sm = np.convolve(m_hb, k, mode="same")
         s_sm = np.convolve(s_hb, k, mode="same")
-        ax.plot(t_hb[8:-8], m_sm[8:-8], color="#e7298a", lw=1.9,
-                label=f"H-Bonds ({hb_tag}, fin: {hb_m:.1f} ± {hb_s:.1f})")
+        ax.plot(t_hb[8:-8], m_sm[8:-8], color=DARKBLUE, lw=2.1,
+                label=f"H-Bonds ({hb_tag}, final: {hb_m:.1f} ± {hb_s:.1f})")
         if n_s >= 2:
-            ax.fill_between(t_hb[8:-8], m_sm[8:-8] - s_sm[8:-8], m_sm[8:-8] + s_sm[8:-8], color="#e7298a", alpha=0.16)
-    ax.set_xlabel("Tempo di Simulazione (ns)", fontweight="bold")
-    ax.set_ylabel("Numero di H-Bonds", fontweight="bold")
-    ax.set_title(f"D. Rete di Legami a Idrogeno Intra-Proteici ({hb_tag})", fontweight="bold", fontsize=10.5)
-    ax.grid(True, linestyle=":", alpha=0.5)
-    ax.legend(loc="upper right", fontsize=8.3)
+            ax.fill_between(t_hb[8:-8], m_sm[8:-8] - s_sm[8:-8], m_sm[8:-8] + s_sm[8:-8], color=DARKBLUE, alpha=0.16)
+    ax.set_xlabel("Simulation Time (ns)", fontweight="bold")
+    ax.set_ylabel("Number of H-Bonds", fontweight="bold")
+    ax.set_title(f"D. Intra-Protein Hydrogen Bonds ({hb_tag})", fontweight="bold", fontsize=11.0)
+    ax.grid(True, linestyle=":", alpha=0.55)
+    ax.legend(loc="upper right", fontsize=8.6)
 
     plt.tight_layout(rect=[0, 0, 1, 0.94])
-    f1_path = os.path.join(out_dir, f"{vname}_01_dynamics_overview.pdf")
-    plt.savefig(f1_path, dpi=300)
-    plt.close(fig)
+    save_pdf_png(fig, os.path.join(out_dir, f"{vname}_01_dynamics_overview.pdf"))
 
-    # ==========================================================================
-    # PLOT 2: <VARIANT>_02_qvalue_repeats_and_classes.pdf (2 pannelli Q-value)
-    # ==========================================================================
+    # PLOT 2: Q-value by chemical class & Yang 1998 region
     fig, axes = plt.subplots(1, 2, figsize=(14.2, 5.6), sharex=True)
-    fig.suptitle(f"{title_label} ({seed_lbl})\nFrazione dei Contatti Nativi Q(t) per Classe Chimica (Bekker 2019) e Regione Strutturale (Yang 1998)",
-                 fontsize=12.2, fontweight="bold", y=0.99)
+    fig.suptitle(f"{title_label} ({seed_lbl}) — Native Contact Fraction Q(t)",
+                 fontsize=13.0, fontweight="bold", y=0.99)
 
-    # Pannello A: Classi Chimiche
     ax = axes[0]
-    ax.axvspan(t_win_start, 2.50, color="#fff8dc", alpha=0.8, label="Finestra 30% finale")
+    ax.axvspan(t_win_start, 2.50, color=LIGHTBLUE, alpha=0.25, label="Final 30% window")
     for col_i, c_idx, col_c, cname in [
-        (1, 0, "#222222", "Q: all-all (r=0.79)"),
-        (2, 1, "#1f77b4", "Q: hydrophilic-all (r=0.84)"),
-        (3, 2, "#ff7f0e", "Q: hydrophobic-small (r=0.76)"),
+        (1, 0, DARKBLUE, "Q: all-all (r=0.79)"),
+        (2, 1, MIDBLUE,  "Q: hydrophilic-all (r=0.84)"),
+        (3, 2, RED,      "Q: hydrophobic-small (r=0.76)"),
     ]:
         t_q, mq, sq, _ = stack_ts(reps, "q", col_i)
         wm, ws = stat_reps(reps, "q_win", c_idx)
-        ax.plot(t_q, mq, color=col_c, lw=1.9, label=f"{cname} -> {wm:.4f} ± {ws:.4f}")
+        ax.plot(t_q, mq, color=col_c, lw=2.0, label=f"{cname}: {wm:.4f} ± {ws:.4f}")
         if n_s >= 2:
             ax.fill_between(t_q, mq - sq, mq + sq, color=col_c, alpha=0.14)
-    ax.set_xlabel("Tempo di Simulazione (ns)", fontweight="bold")
-    ax.set_ylabel("Frazione di Contatti Nativi Q(t)", fontweight="bold")
-    ax.set_ylim(0.50, 1.03)
-    ax.set_title("A. Q-value per Classe Chimica (Bekker et al. 2019, Table II)", fontweight="bold", fontsize=10.5)
-    ax.grid(True, linestyle=":", alpha=0.5)
-    ax.legend(loc="lower left", fontsize=8.3)
+    ax.set_xlabel("Simulation Time (ns)", fontweight="bold")
+    ax.set_ylabel("Native Contact Fraction Q(t)", fontweight="bold")
+    ax.set_ylim(0.55, 1.03)
+    ax.set_title("A. Chemical Classes (Bekker et al. 2019)", fontweight="bold", fontsize=11.0)
+    ax.grid(True, linestyle=":", alpha=0.55)
+    ax.legend(loc="lower left", fontsize=8.6)
 
-    # Pannello B: Q-value per Regione Strutturale (Yang et al. 1998)
     ax = axes[1]
-    ax.axvspan(t_win_start, 2.50, color="#fff8dc", alpha=0.8)
+    ax.axvspan(t_win_start, 2.50, color=LIGHTBLUE, alpha=0.25)
     for col_i, c_idx, col_c, rname in [
-        (4, 3, "#1f77b4", "N-terminal (1–27)"),
-        (5, 4, "#d62728", "Ankyrin Repeat 1 (28–60)"),
-        (6, 5, "#2ca02c", "Ankyrin Repeat 2 (61–93)"),
-        (7, 6, "#6a3d9a", "C-terminal (94–118)"),
+        (4, 3, REGION_COLORS["N-term"], "N-terminal (1–27)"),
+        (5, 4, REGION_COLORS["Rep1"],   "Ankyrin Repeat 1 (28–60)"),
+        (6, 5, REGION_COLORS["Rep2"],   "Ankyrin Repeat 2 (61–93)"),
+        (7, 6, REGION_COLORS["C-term"], "C-terminal (94–118)"),
     ]:
         t_q, mq, sq, _ = stack_ts(reps, "q", col_i)
         wm, ws = stat_reps(reps, "q_win", c_idx)
-        ax.plot(t_q, mq, color=col_c, lw=1.9, label=f"{rname} -> {wm:.4f} ± {ws:.4f}")
+        ax.plot(t_q, mq, color=col_c, lw=2.0, label=f"{rname}: {wm:.4f} ± {ws:.4f}")
         if n_s >= 2:
             ax.fill_between(t_q, mq - sq, mq + sq, color=col_c, alpha=0.14)
-    ax.axhline(0.60, color="#b22222", ls="--", lw=1.1, label="Soglia critica Q = 0.60")
-    ax.set_xlabel("Tempo di Simulazione (ns)", fontweight="bold")
-    ax.set_ylabel("Q-value per Regione (Yang et al. 1998)", fontweight="bold")
-    ax.set_ylim(0.50, 1.03)
-    ax.set_title("B. Stabilità Risolta per Regione Strutturale (Yang et al. 1998)", fontweight="bold", fontsize=10.5)
-    ax.grid(True, linestyle=":", alpha=0.5)
-    ax.legend(loc="lower left", fontsize=8.2)
+    ax.axhline(0.60, color=RED, ls="--", lw=1.2, label="Threshold Q = 0.60")
+    ax.set_xlabel("Simulation Time (ns)", fontweight="bold")
+    ax.set_ylabel("Regional Q-Value", fontweight="bold")
+    ax.set_ylim(0.55, 1.03)
+    ax.set_title("B. Structural Regions (Yang et al. 1998)", fontweight="bold", fontsize=11.0)
+    ax.grid(True, linestyle=":", alpha=0.55)
+    ax.legend(loc="lower left", fontsize=8.5)
 
-    plt.tight_layout(rect=[0, 0, 1, 0.92])
-    f2_path = os.path.join(out_dir, f"{vname}_02_qvalue_repeats_and_classes.pdf")
-    plt.savefig(f2_path, dpi=300)
-    plt.close(fig)
+    plt.tight_layout(rect=[0, 0, 1, 0.93])
+    save_pdf_png(fig, os.path.join(out_dir, f"{vname}_02_qvalue_repeats_and_classes.pdf"))
 
-    # ==========================================================================
-    # PLOT 3: <VARIANT>_03_per_residue_qi_and_rmsf.pdf (<Q_i>_400K e RMSF multi-seed)
-    # ==========================================================================
+    # PLOT 3: Per-residue <Q_i> & Cα RMSF
     res_ids = reps[0]["res_ids"]
     res_names = reps[0]["res_names"]
     is_mask = reps[0]["is_mask"]
@@ -330,133 +303,104 @@ def process_variant(vname, folder_name, title_label, mut_resids, main_color):
     severe_scaf_mask = (is_mask == 0) & (res_ids > 3) & (res_ids < 116) & (n_cont >= 30) & (qi_mean < 0.60)
 
     fig, axes = plt.subplots(2, 1, figsize=(14.2, 8.4), sharex=True)
-    fig.suptitle(f"{title_label} ({seed_lbl})\nProfilo Locale per Residuo: Contatti Nativi <Q_i>_400K e Fluttuazione RMSF(Cα)",
-                 fontsize=12.4, fontweight="bold", y=0.98)
+    fig.suptitle(f"{title_label} ({seed_lbl}) — Per-Residue Stability & Flexibility",
+                 fontsize=13.0, fontweight="bold", y=0.98)
 
     ax = axes[0]
     add_ank_shading(ax, 0.15, 1.08, label_top=True)
     bar_colors = []
     for r, m, u, sev in zip(res_ids, is_mask, unstable_scaf_mask, severe_scaf_mask):
         if r in mut_resids:
-            bar_colors.append("#2ca02c")
+            bar_colors.append(DARKBLUE)
         elif m == 1:
-            bar_colors.append("#aec7e8")
+            bar_colors.append(LIGHTBLUE)
         elif sev:
-            bar_colors.append("#b22222")
+            bar_colors.append(RED)
         elif u:
-            bar_colors.append("#ff7f0e")
+            bar_colors.append("#f08080")
         else:
-            bar_colors.append("#4c72b0")
+            bar_colors.append(MIDBLUE)
 
-    ax.bar(res_ids, qi_mean, yerr=qi_sd if n_s >= 2 else None, capsize=1.5, error_kw={"lw": 0.6, "alpha": 0.6},
+    ax.bar(res_ids, qi_mean, yerr=qi_sd if n_s >= 2 else None, capsize=1.5, error_kw={"lw": 0.6, "alpha": 0.6, "ecolor": DARKBLUE},
            color=bar_colors, width=0.82, edgecolor="none", zorder=3)
-    ax.axhline(0.75, color="#ff7f0e", ls="--", lw=1.3, zorder=4,
-               label=f"Soglia debolezza <Q_i> < 0.75 (media: {u75_m:.1f} ± {u75_s:.1f} res)")
-    ax.axhline(0.60, color="#b22222", ls=":", lw=1.3, zorder=4,
-               label=f"Soglia critica <Q_i> < 0.60 (media: {u60_m:.1f} ± {u60_s:.1f} res)")
+    ax.axhline(0.75, color=MIDBLUE, ls="--", lw=1.3, zorder=4,
+               label=f"Weak threshold < 0.75 ({u75_m:.1f} ± {u75_s:.1f} res)")
+    ax.axhline(0.60, color=RED, ls=":", lw=1.4, zorder=4,
+               label=f"Critical threshold < 0.60 ({u60_m:.1f} ± {u60_s:.1f} res)")
 
     for mr in mut_resids:
         idx = int(mr - 1)
-        ax.scatter([mr], [min(1.01, qi_mean[idx] + qi_sd[idx] + 0.03)], color="#2ca02c", s=70, marker="v", zorder=5)
-        ax.text(mr, min(0.99, qi_mean[idx] + qi_sd[idx] + 0.06), f"Mut {res_names[idx]}{mr}\n({qi_mean[idx]:.2f})",
-                ha="center", va="bottom", fontsize=8, fontweight="bold", color="#1b611b",
-                bbox=dict(boxstyle="round,pad=0.2", fc="#e6ffe6", ec="#2ca02c", lw=0.8))
+        ax.scatter([mr], [min(1.01, qi_mean[idx] + qi_sd[idx] + 0.03)], color=DARKBLUE, s=70, marker="v", zorder=5)
+        ax.text(mr, min(0.99, qi_mean[idx] + qi_sd[idx] + 0.06), f"{res_names[idx]}{mr}\n({qi_mean[idx]:.2f})",
+                ha="center", va="bottom", fontsize=8.2, fontweight="bold", color=DARKBLUE,
+                bbox=dict(boxstyle="round,pad=0.2", fc=OFFWHITE, ec=DARKBLUE, lw=0.9))
 
-    ax.set_ylabel("<Q_i>_400K ± σ (ultimi 30%)", fontweight="bold")
+    ax.set_ylabel("⟨Qᵢ⟩ ± σ (Final 30%)", fontweight="bold")
     ax.set_ylim(0.15, 1.08)
     ax.set_xlim(0, 119)
-    ax.set_title(f"A. Tenuta Locale dei Contatti Nativi <Q_i>_400K (Rosso = Critici <0.60 [{u60_m:.1f}]; Arancio = Deboli <0.75 [{u75_m:.1f}]; Azzurro = Sito 3AAA)",
-                 fontweight="bold", fontsize=10.0)
-    ax.grid(True, axis="y", linestyle=":", alpha=0.5)
-    ax.legend(loc="lower right", fontsize=8.4)
+    ax.set_title(f"A. Per-Residue Native Contact Retention ⟨Qᵢ⟩ (Red < 0.60 [{u60_m:.1f}]; Soft Red < 0.75; Light Blue = 3AAA Mask)",
+                 fontweight="bold", fontsize=10.5)
+    ax.grid(True, axis="y", linestyle=":", alpha=0.55)
+    ax.legend(loc="lower right", fontsize=8.6)
 
     ax = axes[1]
     ymax_rmsf = max(4.5, float(np.max(rmsf_mean + rmsf_sd)) * 1.14)
     add_ank_shading(ax, 0.0, ymax_rmsf, label_top=False)
     for row in rmsf_mat:
         ax.plot(res_ids, row, color=main_color, lw=0.75, alpha=0.25)
-    ax.plot(res_ids, rmsf_mean, color=main_color, lw=2.1, marker="o", ms=2.8, zorder=3,
-            label=f"RMSF Cα (media globale: {np.mean(rmsf_mean):.2f} Å)")
+    ax.plot(res_ids, rmsf_mean, color=main_color, lw=2.2, marker="o", ms=2.8, zorder=3,
+            label=f"Cα RMSF (mean: {np.mean(rmsf_mean):.2f} Å)")
     if n_s >= 2:
         ax.fill_between(res_ids, np.maximum(0.0, rmsf_mean - rmsf_sd), rmsf_mean + rmsf_sd,
                         color=main_color, alpha=0.18, zorder=2)
     for mr in mut_resids:
         idx = int(mr - 1)
-        ax.scatter([mr], [rmsf_mean[idx]], color="#2ca02c", s=75, zorder=5,
-                   label=f"Sito mutato {res_names[idx]}{mr} (RMSF={rmsf_mean[idx]:.2f}±{rmsf_sd[idx]:.2f} Å)")
-    ax.set_xlabel("Numero di Residuo (1–118)", fontweight="bold")
-    ax.set_ylabel("RMSF Cα (Å)", fontweight="bold")
+        ax.scatter([mr], [rmsf_mean[idx]], color=RED if vname != "WT" else DARKBLUE, edgecolor=DARKBLUE, lw=0.9, s=75, zorder=5,
+                   label=f"Mutated {res_names[idx]}{mr} (RMSF={rmsf_mean[idx]:.2f}±{rmsf_sd[idx]:.2f} Å)")
+    ax.set_xlabel("Residue Number (1–118)", fontweight="bold")
+    ax.set_ylabel("Cα RMSF (Å)", fontweight="bold")
     ax.set_ylim(0.0, ymax_rmsf)
-    ax.set_title("B. Fluttuazione Atomica Locale RMSF(Cα) lungo la Sequenza (singoli seed + μ ± σ)", fontweight="bold", fontsize=10.5)
-    ax.grid(True, linestyle=":", alpha=0.5)
-    ax.legend(loc="upper left", fontsize=8.3)
+    ax.set_title("B. Per-Residue Flexibility Cα RMSF (Individual Seeds + μ ± σ)", fontweight="bold", fontsize=11.0)
+    ax.grid(True, linestyle=":", alpha=0.55)
+    ax.legend(loc="upper left", fontsize=8.6)
 
     plt.tight_layout(rect=[0, 0, 1, 0.94])
-    f3_path = os.path.join(out_dir, f"{vname}_03_per_residue_qi_and_rmsf.pdf")
-    plt.savefig(f3_path, dpi=300)
-    plt.close(fig)
+    save_pdf_png(fig, os.path.join(out_dir, f"{vname}_03_per_residue_qi_and_rmsf.pdf"))
 
-    # ==========================================================================
-    # REPORT TESTUALE MULTI-SEED: <VARIANT>_summary_report.txt
-    # ==========================================================================
+    # ENGLISH SUMMARY REPORT
     rep_path = os.path.join(out_dir, f"{vname}_summary_report.txt")
     with open(rep_path, "w") as f:
         f.write("==========================================================================================\n")
-        f.write(f" REPORT MULTI-SEED ({seed_lbl}): {title_label}\n")
+        f.write(f" MULTI-SEED SUMMARY REPORT ({seed_lbl}): {title_label}\n")
         f.write("==========================================================================================\n")
-        f.write(f"Repliche analizzate               : {n_s} (seeds: {[r['seed_id'] for r in reps]})\n")
-        f.write(f"Finestra finale (30%)             : 1.75–2.50 ns a 400 K | Confini: Yang et al. (1998)\n")
+        f.write(f"Replicas analyzed : {n_s} (seeds: {[r['seed_id'] for r in reps]})\n")
+        f.write("Analysis window   : Final 30% (1.75–2.50 ns at 400 K) | Regions: Yang et al. (1998)\n")
         f.write("------------------------------------------------------------------------------------------\n")
-        f.write(" 1. METRICHE GLOBALI NELLA FINESTRA FINALE (30%) — MEDIA ± σ:\n")
         for lbl, key, col, fmt, unit, scale in [
             ("Q: hydrophilic-all (Bekker r=0.84)", "q_win", 1, "{:.4f}", "", 1.0),
             ("Q: all-all         (Bekker r=0.79)", "q_win", 0, "{:.4f}", "", 1.0),
             ("Q: hydrophobic-small (r=0.76)",      "q_win", 2, "{:.4f}", "", 1.0),
-            ("Backbone RMSD Globale",              "obs_win", 0, "{:.2f}", " Å", 1.0),
+            ("Global Backbone RMSD",               "obs_win", 0, "{:.2f}", " Å", 1.0),
             ("Functional Mask 3AAA RMSD",          "obs_win", 1, "{:.2f}", " Å", 1.0),
-            ("Raggio di Girazione (Rgyr)",         "obs_win", 2, "{:.2f}", " Å", 1.0),
-            ("SASA Totale",                        "obs_win", 3, "{:.1f}", " Å²", 1.0),
-            ("% Alpha-Helix (STRIDE)",             "obs_win", 4, "{:.2f}", "%", 100.0),
-            (f"H-Bonds Intra-Proteici ({hb_tag})", "hb_win", None, "{:.1f}", "", 1.0),
+            ("Radius of Gyration (Rg)",            "obs_win", 2, "{:.2f}", " Å", 1.0),
+            ("Total SASA",                         "obs_win", 3, "{:.1f}", " Å²", 1.0),
+            ("α-Helix Content (STRIDE)",           "obs_win", 4, "{:.2f}", "%", 100.0),
+            (f"Intra-Protein H-Bonds ({hb_tag})",  "hb_win", None, "{:.1f}", "", 1.0),
         ]:
             m_v, s_v = stat_reps(reps, key, col)
-            f.write(f"    - {lbl:<37s}: {fmt.format(m_v*scale)} ± {fmt.format(s_v*scale)}{unit}\n")
+            f.write(f"  - {lbl:<37s}: {fmt.format(m_v*scale)} ± {fmt.format(s_v*scale)}{unit}\n")
         f.write("------------------------------------------------------------------------------------------\n")
-        f.write(" 2. STABILITA' PER REGIONE STRUTTURALE (YANG ET AL. 1998) E INTERFACCE:\n")
-        for lbl, col in [
-            ("Q_Nterm (res 1–27)", 3),
-            ("Q_Rep1  (Ankyrin Rep 1, res 28–60)", 4),
-            ("Q_Rep2  (Ankyrin Rep 2, res 61–93)", 5),
-            ("Q_Cterm (res 94–118)", 6),
-        ]:
-            m_v, s_v = stat_reps(reps, "q_win", col)
-            f.write(f"    - {lbl:<37s}: {m_v:.4f} ± {s_v:.4f}\n")
-        i12, _ = stat_reps(reps, "q_win", 7)
-        i23, _ = stat_reps(reps, "q_win", 8)
-        i34, _ = stat_reps(reps, "q_win", 9)
-        f.write(f"    - {'Interfacce (N-R1 / R1-R2 / R2-C)':<37s}: {i12:.3f} / {i23:.3f} / {i34:.3f}\n")
-        f.write("------------------------------------------------------------------------------------------\n")
-        f.write(" 3. VALORI LOCALI SUI SITI CHIAVE (37, 60, 68, 102, 103) — MEDIA ± σ:\n")
-        for r_focus in [37, 60, 68, 102, 103]:
-            idx = r_focus - 1
-            f.write(f"    - Residuo {r_focus:3d} ({res_names[idx]:3s}): <Q_i> = {qi_mean[idx]:.4f} ± {qi_sd[idx]:.4f} | RMSF_CA = {rmsf_mean[idx]:.2f} ± {rmsf_sd[idx]:.2f} Å\n")
-        f.write("------------------------------------------------------------------------------------------\n")
-        f.write(" 4. DETTAGLIO PER SINGOLO SEED:\n")
-        f.write(f"    {'Seed':<8} {'Q_all':<9} {'Q_phil':<9} {'Q_Rep1':<9} {'RMSD_BB':<9} {'3AAA':<8} {'Rgyr':<8} {'SASA':<9} {'H-Bonds':<9} {'Unst<.60'}\n")
+        f.write(" PER-SEED BREAKDOWN:\n")
+        f.write(f"  {'Seed':<8} {'Q_all':<9} {'Q_phil':<9} {'Q_Rep1':<9} {'RMSD_BB':<9} {'3AAA':<8} {'Rg':<8} {'SASA':<9} {'H-Bonds':<9} {'Crit<.60'}\n")
         for r in reps:
             f.write(
-                f"    s{r['seed_id']:<7d} {r['q_win'][0]:<9.4f} {r['q_win'][1]:<9.4f} {r['q_win'][4]:<9.4f} "
+                f"  s{r['seed_id']:<7d} {r['q_win'][0]:<9.4f} {r['q_win'][1]:<9.4f} {r['q_win'][4]:<9.4f} "
                 f"{r['obs_win'][0]:<9.2f} {r['obs_win'][1]:<8.2f} {r['obs_win'][2]:<8.2f} "
                 f"{r['obs_win'][3]:<9.0f} {r['hb_win']:<9.1f} {int(r['unst_60']):d}\n"
             )
-        f.write("------------------------------------------------------------------------------------------\n")
-        f.write(f" 5. RESIDUI SCAFFOLD INSTABILI (media per replica: <0.60 = {u60_m:.1f}±{u60_s:.1f}, <0.75 = {u75_m:.1f}±{u75_s:.1f}):\n")
-        for idx in np.where(unstable_scaf_mask)[0]:
-            tag_s = "[CRITICO <0.60]" if qi_mean[idx] < 0.60 else "[DEBOLE  <0.75]"
-            f.write(f"    * Res {res_ids[idx]:3d} ({res_names[idx]:3s}) -> <Q_i> = {qi_mean[idx]:.4f} ± {qi_sd[idx]:.4f} {tag_s} (RMSF = {rmsf_mean[idx]:.2f}±{rmsf_sd[idx]:.2f} Å)\n")
         f.write("==========================================================================================\n")
 
-    print(f"[OK] Plot e report individuali multi-seed (n={n_s}) per {vname} salvati in: {out_dir}/")
+    print(f"[OK] Saved English per-variant multi-seed plots (n={n_s}) for {vname} in: {out_dir}/")
     return True
 
 
@@ -465,7 +409,4 @@ if __name__ == "__main__":
     for spec in RUN_SPECS:
         if process_variant(*spec):
             n_done += 1
-    if n_done == 0:
-        print("ATTENZIONE: Nessuna simulazione analizzata trovata in 05_analysis/. Esegui prima 09_analyze_matched_validation.tcl")
-    else:
-        print(f"\n>>> Generati con successo i pacchetti individuali multi-seed per {n_done} varianti in 05_analysis/single_runs/!")
+    print(f"\n>>> Generated English per-variant multi-seed packs for {n_done} systems in 05_analysis/single_runs/!")

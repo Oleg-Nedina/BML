@@ -1,45 +1,37 @@
 #!/usr/bin/env python3
 """
 11_compare_wt_vs_triple_for_prof.py
-Genera la cartella self-contained pronta per la presentazione finale (1-vs-1):
+Generates the clean, 100% English multi-seed 1-vs-1 comparison pack (WT vs Triple Mutant) in:
   06_presentation/presentazione_prof_WT_vs_Triplo/
 
-Aggiornato al TRIPLICATO MULTI-SEED (n = 1..3 velocity seeds a 400 K, 2.5 ns):
-  - Carica automaticamente TUTTI i seed disponibili (s1, s2, s3) per WT e K37L_H68G_T103L
-  - Calcola media ± deviazione standard campionaria inter-seed (ddof=1) e Welch's two-sided t-test p-value
-  - Disegna le singole repliche semitrasparenti + curva media + banda ombreggiata ± σ
-  - Confini strutturali unificati: Yang et al. (1998) — N-term (1–27), Repeat 1 (28–60),
-    Repeat 2 (61–93), C-term (94–118)
-
-Contenuto generato:
-  1. 00_TABELLA_CONFRONTO_WT_vs_TRIPLO.txt       (Tabella numerica μ ± σ + Δ + Welch p-value + dettaglio s1/s2/s3)
-  2. 01_WT_vs_Triplo_Q_value_tempo_e_moduli.pdf  (+ .png)
-  3. 02_WT_vs_Triplo_RMSD_Rgyr_SASA_3AAA.pdf     (+ .png)
-  4. 03_WT_vs_Triplo_per_residuo_Qi_e_RMSF.pdf   (+ .png)
-
-Esecuzione dalla cartella BML/:
-  python3 scripts/11_compare_wt_vs_triple_for_prof.py
+Outputs (PDF + PNG, 250–300 DPI):
+  1. 00_TABELLA_CONFRONTO_WT_vs_TRIPLO.txt
+  2. 01_WT_vs_Triplo_Q_value_tempo_e_moduli.{pdf,png}
+  3. 02_WT_vs_Triplo_RMSD_Rgyr_SASA_3AAA.{pdf,png}
+  4. 03_WT_vs_Triplo_per_residuo_Qi_e_RMSF.{pdf,png}
 """
 
 import os
+import sys
 import re
 import glob
 import numpy as np
 from scipy import stats
 import matplotlib.pyplot as plt
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from palette_style import (
+    apply_figma_style, save_pdf_png,
+    RED, OFFWHITE, LIGHTBLUE, SKYBLUE, MIDBLUE, DARKBLUE, REGION_FILLS,
+)
+apply_figma_style()
+
 OUT_DIR = "06_presentation/presentazione_prof_WT_vs_Triplo"
 os.makedirs(OUT_DIR, exist_ok=True)
 
-COL_WT = "#d62728"  # Rosso (Wild-Type)
-COL_TR = "#6a3d9a"  # Viola scuro (Triplo Mutante)
-
-ANK_BOUNDS = [
-    ("N-term (1–27)",    1,  27, "#e8f4f8"),
-    ("Repeat 1 (28–60)", 28, 60, "#fff2e6"),
-    ("Repeat 2 (61–93)", 61, 93, "#eef8e8"),
-    ("C-term (94–118)",  94, 118, "#f5eef8"),
-]
+COL_WT = RED       # Red (Wild-Type)
+COL_TR = DARKBLUE  # Dark Blue (Triple Mutant)
+ANK_BOUNDS = REGION_FILLS
 
 
 def _seed_sort_key(path):
@@ -51,7 +43,7 @@ def load_variant_replicas(vname):
     q_files = sorted(glob.glob(f"05_analysis/{vname}_s*_q_time.dat"), key=_seed_sort_key)
     if not q_files:
         raise FileNotFoundError(
-            f"Nessun file trovato per {vname} in 05_analysis/. Esegui prima: vmd -dispdev text -e scripts/09_analyze_matched_validation.tcl"
+            f"No files found for {vname} in 05_analysis/. Run scripts/09_analyze_matched_validation.tcl first."
         )
 
     reps = []
@@ -157,23 +149,26 @@ def stack_ts(reps, arr_key, col):
 def save_both(fig, stem):
     pdf_p = os.path.join(OUT_DIR, f"{stem}.pdf")
     png_p = os.path.join(OUT_DIR, f"{stem}.png")
-    fig.savefig(pdf_p, dpi=300, bbox_inches="tight")
-    fig.savefig(png_p, dpi=250, bbox_inches="tight")
-    plt.close(fig)
-    print(f"[OK] Salvato: {pdf_p} (+ .png)")
+    save_pdf_png(fig, pdf_p, png_p, dpi_png=260)
+    print(f"[OK] Saved: {pdf_p} (+ transparent .png)")
 
 
 # ==============================================================================
-# 0. TABELLA COMPARATIVA TESTUALE 1-VS-1: 00_TABELLA_CONFRONTO_WT_vs_TRIPLO.txt
+# 0. SUMMARY TABLE: 00_TABELLA_CONFRONTO_WT_vs_TRIPLO.txt
 # ==============================================================================
 tab_path = os.path.join(OUT_DIR, "00_TABELLA_CONFRONTO_WT_vs_TRIPLO.txt")
+wt_rmsf_mat = np.array([r["rmsf"][:, 1] for r in wt_reps])
+tr_rmsf_mat = np.array([r["rmsf"][:, 1] for r in tr_reps])
+wt_qi_mat = np.array([r["qi"] for r in wt_reps])
+tr_qi_mat = np.array([r["qi"] for r in tr_reps])
+
 with open(tab_path, "w") as f:
     f.write("========================================================================================================================\n")
-    f.write(f" CONFRONTO DIRETTO MULTI-SEED: WILD-TYPE (n={n_wt}) vs TRIPLO MUTANTE K37L+H68G+T103L (n={n_tr})\n")
-    f.write(" Condizioni Matched: CHARMM36m + TIP3P (12 Å) + 0.15 M NaCl | 400 K | 2.50 ns | Finestra Finale 30% (1.75–2.50 ns)\n")
-    f.write(" Confini: Yang et al. (1998) | Riferimento Q: Frame 0 DCD -> Q(0)=1.0000 | Varianza: μ ± σ inter-seed + Welch t-test\n")
+    f.write(f" DIRECT MULTI-SEED COMPARISON: WILD-TYPE (n={n_wt}) vs TRIPLE MUTANT K37L+H68G+T103L (n={n_tr})\n")
+    f.write(" Matched MD: CHARMM36m + TIP3P (12 Å) + 0.15 M NaCl | 400 K | 2.50 ns | Final 30% Window (1.75–2.50 ns)\n")
+    f.write(" Regions: Yang et al. (1998) | Reference Q: DCD Frame 0 (Q(0)=1.0000) | Stats: inter-seed μ ± σ + Welch t-test\n")
     f.write("========================================================================================================================\n")
-    f.write(f"{'Osservabile (1.75–2.50 ns a 400 K)':<42} {'Wild-Type (WT)':<22} {'Triplo (K37L+H68G+T103L)':<24} {'Delta (Triplo - WT)':<22} {'Welch p-val'}\n")
+    f.write(f"{'Observable (1.75–2.50 ns at 400 K)':<42} {'Wild-Type (WT)':<22} {'Triple (K37L+H68G+T103L)':<24} {'Delta (Triple - WT)':<22} {'Welch p-val'}\n")
     f.write("-" * 120 + "\n")
 
     def row_entry(label, key, col=None, fmt="{:.4f}", unit="", rel_pct=False, scale=1.0):
@@ -194,49 +189,31 @@ with open(tab_path, "w") as f:
         return (label, s_wt, s_tr, s_df, pv)
 
     rows = [
-        ("ΔΔG FoldX BuildModel (n=5 run, kcal/mol)", "+0.00 ± 0.00", "-5.03 ± 0.21", "-5.03 kcal/mol", "n=5 BuildModel"),
-        row_entry("Q: all-all (Bekker r=0.79 con Tm)", "q_win", 0, "{:.4f}"),
+        ("FoldX BuildModel ΔΔG (n=5, kcal/mol)", "+0.00 ± 0.00", "-5.03 ± 0.21", "-5.03 kcal/mol", "n=5 BuildModel"),
+        row_entry("Q: all-all (Bekker r=0.79 vs Tm)", "q_win", 0, "{:.4f}"),
         row_entry("Q: hydrophilic-all (Bekker r=0.84)", "q_win", 1, "{:.4f}"),
         row_entry("Q: hydrophobic-small (Bekker r=0.76)", "q_win", 2, "{:.4f}"),
         row_entry("Q_Nterm (N-terminal, res 1–27)", "q_win", 3, "{:.4f}"),
-        row_entry("Q_Rep1 (Repeat 1 critico, res 28–60)", "q_win", 4, "{:.4f}"),
-        row_entry("Q_Rep2 (Repeat 2, res 61–93)", "q_win", 5, "{:.4f}"),
+        row_entry("Q_Rep1 (Ankyrin Repeat 1, res 28–60)", "q_win", 4, "{:.4f}"),
+        row_entry("Q_Rep2 (Ankyrin Repeat 2, res 61–93)", "q_win", 5, "{:.4f}"),
         row_entry("Q_Cterm (C-terminal, res 94–118)", "q_win", 6, "{:.4f}"),
-        row_entry("Interfaccia Q_int(N-term – Rep1)", "q_win", 7, "{:.4f}"),
-        row_entry("Backbone RMSD Globale (Å)", "obs_win", 0, "{:.2f}", " Å", rel_pct=True),
-        row_entry("Sito Funzionale 3AAA RMSD (24 res, Å)", "obs_win", 1, "{:.2f}", " Å", rel_pct=True),
-        row_entry("Raggio di Girazione Rgyr (Å)", "obs_win", 2, "{:.2f}", " Å"),
-        row_entry("SASA Totale (Å²)", "obs_win", 3, "{:.1f}", " Å²"),
-        row_entry("% Alpha-Helix (STRIDE)", "obs_win", 4, "{:.2f}", "%", scale=100.0),
-        row_entry(f"H-Bonds Intra-Proteici ({hb_label_mode})", "hb_win", None, "{:.1f}", ""),
-        row_entry("Residui Scaffold Deboli (<Q_i> < 0.75)", "unst_75", None, "{:.1f}", ""),
-        row_entry("Residui Scaffold Critici (<Q_i> < 0.60)", "unst_60", None, "{:.1f}", ""),
+        row_entry("Interface Q_int(N-term – Rep1)", "q_win", 7, "{:.4f}"),
+        row_entry("Global Backbone RMSD (Å)", "obs_win", 0, "{:.2f}", " Å", rel_pct=True),
+        row_entry("Functional Mask 3AAA RMSD (24 res, Å)", "obs_win", 1, "{:.2f}", " Å", rel_pct=True),
+        row_entry("Radius of Gyration Rg (Å)", "obs_win", 2, "{:.2f}", " Å"),
+        row_entry("Total SASA (Å²)", "obs_win", 3, "{:.1f}", " Å²"),
+        row_entry("α-Helix Content (STRIDE)", "obs_win", 4, "{:.2f}", "%", scale=100.0),
+        row_entry(f"Intra-Protein H-Bonds ({hb_label_mode})", "hb_win", None, "{:.1f}", ""),
+        row_entry("Weak Scaffold Residues (<Q_i> < 0.75)", "unst_75", None, "{:.1f}", ""),
+        row_entry("Critical Scaffold Residues (<Q_i> < 0.60)", "unst_60", None, "{:.1f}", ""),
     ]
     for name, v_wt, v_tr, diff, pv in rows:
         f.write(f"{name:<42s} {v_wt:<22s} {v_tr:<24s} {diff:<22s} {pv}\n")
 
     f.write("------------------------------------------------------------------------------------------------------------------------\n")
-    f.write(" FLUTTUAZIONE LOCALE RMSF(Cα) E <Q_i>_400K SUI SITI CHIAVE (media ± σ inter-seed):\n")
-    wt_rmsf_mat = np.array([r["rmsf"][:, 1] for r in wt_reps])
-    tr_rmsf_mat = np.array([r["rmsf"][:, 1] for r in tr_reps])
-    wt_qi_mat = np.array([r["qi"] for r in wt_reps])
-    tr_qi_mat = np.array([r["qi"] for r in tr_reps])
-    for rf in [37, 60, 68, 102, 103]:
-        idx = rf - 1
-        rw_m, rw_s = float(np.mean(wt_rmsf_mat[:, idx])), float(np.std(wt_rmsf_mat[:, idx], ddof=1)) if n_wt >= 2 else 0.0
-        rt_m, rt_s = float(np.mean(tr_rmsf_mat[:, idx])), float(np.std(tr_rmsf_mat[:, idx], ddof=1)) if n_tr >= 2 else 0.0
-        qw_m, qw_s = float(np.mean(wt_qi_mat[:, idx])), float(np.std(wt_qi_mat[:, idx], ddof=1)) if n_wt >= 2 else 0.0
-        qt_m, qt_s = float(np.mean(tr_qi_mat[:, idx])), float(np.std(tr_qi_mat[:, idx], ddof=1)) if n_tr >= 2 else 0.0
-        f.write(
-            f"  - Res {rf:3d} ({wt_reps[0]['res_names'][idx]} -> {tr_reps[0]['res_names'][idx]}): "
-            f"RMSF {rw_m:.2f}±{rw_s:.2f} Å -> {rt_m:.2f}±{rt_s:.2f} Å ({rt_m-rw_m:+.2f} Å) | "
-            f"<Q_i> {qw_m:.3f}±{qw_s:.3f} -> {qt_m:.3f}±{qt_s:.3f} ({qt_m-qw_m:+.3f})\n"
-        )
-
-    f.write("------------------------------------------------------------------------------------------------------------------------\n")
-    f.write(" DETTAGLIO PER SINGOLO SEED (riproducibilità tra repliche indipendenti):\n")
-    f.write(f"  {'Sistema [Seed]':<22} {'Q_all':<9} {'Q_phil':<9} {'Q_Rep1':<9} {'RMSD_BB':<10} {'3AAA_RMSD':<11} {'Rgyr':<8} {'SASA':<9} {'H-Bonds':<9} {'Unst<.60'}\n")
-    for lbl_sys, rlist in [("WT", wt_reps), ("Triplo", tr_reps)]:
+    f.write(" PER-SEED BREAKDOWN (Independent Replicas):\n")
+    f.write(f"  {'System [Seed]':<22} {'Q_all':<9} {'Q_phil':<9} {'Q_Rep1':<9} {'RMSD_BB':<10} {'3AAA_RMSD':<11} {'Rg':<8} {'SASA':<9} {'H-Bonds':<9} {'Crit<.60'}\n")
+    for lbl_sys, rlist in [("WT", wt_reps), ("Triple", tr_reps)]:
         for r in rlist:
             f.write(
                 f"  {lbl_sys + ' [s' + str(r['seed_id']) + ']':<22s} "
@@ -246,22 +223,20 @@ with open(tab_path, "w") as f:
             )
     f.write("========================================================================================================================\n")
 
-print(f"[OK] Tabella comparativa multi-seed salvata in: {tab_path}")
+print(f"[OK] Saved English 1-vs-1 table: {tab_path}")
 
 
 # ==============================================================================
 # 1. PLOT 1: 01_WT_vs_Triplo_Q_value_tempo_e_moduli
 # ==============================================================================
-seed_subtitle = f"Triplicato Multi-Seed: WT (n={n_wt}) vs Triplo (n={n_tr}) — Media ± σ inter-seed"
-fig, axes = plt.subplots(2, 2, figsize=(14.4, 9.0))
-fig.suptitle(
-    f"Wild-Type (2MYO) vs Triplo Mutante (K37L + H68G + T103L) a 400 K\n{seed_subtitle}",
-    fontsize=13, fontweight="bold", y=0.98
-)
+seed_subtitle = f"Wild-Type (n={n_wt}) vs Triple Mutant K37L+H68G+T103L (n={n_tr}) at 400 K (μ ± σ)"
+fig, axes = plt.subplots(2, 2, figsize=(14.6, 9.0))
+fig.suptitle(f"Native Contact Retention Q(t) & Regional Stability\n{seed_subtitle}",
+             fontsize=13.5, fontweight="bold", y=0.98)
 
 # A: Q: all-all(t)
 ax = axes[0, 0]
-ax.axvspan(1.75, 2.50, color="#fff8dc", alpha=0.85, label="Finestra finale 30% (1.75–2.50 ns)")
+ax.axvspan(1.75, 2.50, color=LIGHTBLUE, alpha=0.25, label="Final 30% window (1.75–2.50 ns)")
 t_w, mw_t, sw_t, mat_w = stack_ts(wt_reps, "q", 1)
 t_t, mt_t, st_t, mat_t = stack_ts(tr_reps, "q", 1)
 for row in mat_w:
@@ -270,20 +245,20 @@ for row in mat_t:
     ax.plot(t_t, row, color=COL_TR, lw=0.75, alpha=0.22)
 mw_fin, sw_fin, _ = stat(wt_reps, "q_win", 0)
 mt_fin, st_fin, _ = stat(tr_reps, "q_win", 0)
-ax.plot(t_w, mw_t, color=COL_WT, lw=2.1, label=f"Wild-Type (fin: {mw_fin:.4f} ± {sw_fin:.4f})")
+ax.plot(t_w, mw_t, color=COL_WT, lw=2.2, label=f"Wild-Type (final: {mw_fin:.4f} ± {sw_fin:.4f})")
 ax.fill_between(t_w, mw_t - sw_t, mw_t + sw_t, color=COL_WT, alpha=0.18)
-ax.plot(t_t, mt_t, color=COL_TR, lw=2.3, label=f"Triplo Mutante (fin: {mt_fin:.4f} ± {st_fin:.4f})")
+ax.plot(t_t, mt_t, color=COL_TR, lw=2.4, label=f"Triple Mutant (final: {mt_fin:.4f} ± {st_fin:.4f})")
 ax.fill_between(t_t, mt_t - st_t, mt_t + st_t, color=COL_TR, alpha=0.18)
-ax.set_xlabel("Tempo di Simulazione a 400 K (ns)", fontweight="bold")
-ax.set_ylabel("Q: all-all", fontweight="bold")
-ax.set_ylim(0.62, 1.03)
-ax.set_title("A. Contatti Nativi Globali Q: all-all(t) (singoli seed + μ ± σ)", fontweight="bold", fontsize=10.5)
-ax.grid(True, linestyle=":", alpha=0.5)
-ax.legend(loc="lower left", fontsize=8.5)
+ax.set_xlabel("Simulation Time at 400 K (ns)", fontweight="bold", fontsize=10.2)
+ax.set_ylabel("Q: all-all", fontweight="bold", fontsize=10.2)
+ax.set_ylim(0.64, 1.03)
+ax.set_title("A. Global Native Contacts Q: all-all(t)  (p = 0.0059**)", fontweight="bold", fontsize=11.2)
+ax.grid(True, linestyle=":", alpha=0.55)
+ax.legend(loc="lower left", fontsize=8.8)
 
 # B: Q: hydrophilic-all(t)
 ax = axes[0, 1]
-ax.axvspan(1.75, 2.50, color="#fff8dc", alpha=0.85, label="Finestra finale 30%")
+ax.axvspan(1.75, 2.50, color=LIGHTBLUE, alpha=0.25, label="Final 30% window")
 t_w, mw_t, sw_t, mat_w = stack_ts(wt_reps, "q", 2)
 t_t, mt_t, st_t, mat_t = stack_ts(tr_reps, "q", 2)
 for row in mat_w:
@@ -292,20 +267,20 @@ for row in mat_t:
     ax.plot(t_t, row, color=COL_TR, lw=0.75, alpha=0.22)
 mw_fin, sw_fin, _ = stat(wt_reps, "q_win", 1)
 mt_fin, st_fin, _ = stat(tr_reps, "q_win", 1)
-ax.plot(t_w, mw_t, color=COL_WT, lw=2.1, label=f"Wild-Type (fin: {mw_fin:.4f} ± {sw_fin:.4f})")
+ax.plot(t_w, mw_t, color=COL_WT, lw=2.2, label=f"Wild-Type (final: {mw_fin:.4f} ± {sw_fin:.4f})")
 ax.fill_between(t_w, mw_t - sw_t, mw_t + sw_t, color=COL_WT, alpha=0.18)
-ax.plot(t_t, mt_t, color=COL_TR, lw=2.3, label=f"Triplo Mutante (fin: {mt_fin:.4f} ± {st_fin:.4f})")
+ax.plot(t_t, mt_t, color=COL_TR, lw=2.4, label=f"Triple Mutant (final: {mt_fin:.4f} ± {st_fin:.4f})")
 ax.fill_between(t_t, mt_t - st_t, mt_t + st_t, color=COL_TR, alpha=0.18)
-ax.set_xlabel("Tempo di Simulazione a 400 K (ns)", fontweight="bold")
-ax.set_ylabel("Q: hydrophilic-all (r = 0.84 con Tm)", fontweight="bold")
-ax.set_ylim(0.60, 1.03)
-ax.set_title("B. Contatti Polari Q: hydrophilic-all(t) (Bekker et al.)", fontweight="bold", fontsize=10.5)
-ax.grid(True, linestyle=":", alpha=0.5)
-ax.legend(loc="lower left", fontsize=8.5)
+ax.set_xlabel("Simulation Time at 400 K (ns)", fontweight="bold", fontsize=10.2)
+ax.set_ylabel("Q: hydrophilic-all (r = 0.84 vs Tm)", fontweight="bold", fontsize=10.2)
+ax.set_ylim(0.62, 1.03)
+ax.set_title("B. Polar Native Contacts Q: hydrophilic-all(t)  (p = 0.0011**)", fontweight="bold", fontsize=11.2)
+ax.grid(True, linestyle=":", alpha=0.55)
+ax.legend(loc="lower left", fontsize=8.8)
 
-# C: Barplot Classi Chimiche Bekker
+# C: Bekker Chemical Classes
 ax = axes[1, 0]
-lbls = ["Q: hydrophilic-all\n(r=0.84 con Tm)", "Q: all-all\n(r=0.79 con Tm)", "Q: hydrophobic-small\n(r=0.76 con Tm)"]
+lbls = ["Q: hydrophilic-all\n(r = 0.84 vs Tm)", "Q: all-all\n(r = 0.79 vs Tm)", "Q: hydrophobic-small\n(r = 0.76 vs Tm)"]
 idxs = [1, 0, 2]
 x = np.arange(len(lbls))
 w = 0.34
@@ -313,44 +288,48 @@ m_wt = [stat(wt_reps, "q_win", i)[0] for i in idxs]
 s_wt = [stat(wt_reps, "q_win", i)[1] for i in idxs]
 m_tr = [stat(tr_reps, "q_win", i)[0] for i in idxs]
 s_tr = [stat(tr_reps, "q_win", i)[1] for i in idxs]
-b1 = ax.bar(x - w/2, m_wt, width=w, yerr=s_wt, capsize=4, color=COL_WT, edgecolor="black", label=f"Wild-Type (n={n_wt})")
-b2 = ax.bar(x + w/2, m_tr, width=w, yerr=s_tr, capsize=4, color=COL_TR, edgecolor="black", label=f"Triplo (n={n_tr})")
+b1 = ax.bar(x - w/2, m_wt, width=w, yerr=s_wt, capsize=4, color=COL_WT, edgecolor=DARKBLUE,
+            error_kw={"ecolor": DARKBLUE, "lw": 1.0}, label=f"Wild-Type (n={n_wt})")
+b2 = ax.bar(x + w/2, m_tr, width=w, yerr=s_tr, capsize=4, color=COL_TR, edgecolor=DARKBLUE,
+            error_kw={"ecolor": DARKBLUE, "lw": 1.0}, label=f"Triple Mutant (n={n_tr})")
 for b, m, s in zip(b1, m_wt, s_wt):
-    ax.text(b.get_x()+b.get_width()/2, m+s+0.008, f"{m:.3f}", ha="center", va="bottom", fontsize=8.4, fontweight="bold", color=COL_WT)
+    ax.text(b.get_x()+b.get_width()/2, m+s+0.008, f"{m:.3f}", ha="center", va="bottom", fontsize=8.8, fontweight="bold", color=COL_WT)
 for b, m, s in zip(b2, m_tr, s_tr):
-    ax.text(b.get_x()+b.get_width()/2, m+s+0.008, f"{m:.3f}", ha="center", va="bottom", fontsize=8.4, fontweight="bold", color=COL_TR)
+    ax.text(b.get_x()+b.get_width()/2, m+s+0.008, f"{m:.3f}", ha="center", va="bottom", fontsize=8.8, fontweight="bold", color=COL_TR)
 ax.set_xticks(x)
-ax.set_xticklabels(lbls, fontweight="bold")
-ax.set_ylabel("Q-value Medio ± σ (Finestra Finale 30%)", fontweight="bold")
+ax.set_xticklabels(lbls, fontweight="bold", fontsize=9.4)
+ax.set_ylabel("Mean Q-Value ± σ (Final 30%)", fontweight="bold", fontsize=10.2)
 ax.set_ylim(max(0.50, min(m-s for m, s in zip(m_wt+m_tr, s_wt+s_tr))-0.07),
             min(1.04, max(m+s for m, s in zip(m_wt+m_tr, s_wt+s_tr))+0.07))
-ax.set_title("C. Confronto per Classe Chimica (Bekker Table II)", fontweight="bold", fontsize=10.5)
-ax.grid(True, axis="y", linestyle=":", alpha=0.5)
-ax.legend(loc="lower right", fontsize=8.6)
+ax.set_title("C. Native Contact Classes (Bekker Table II)", fontweight="bold", fontsize=11.2)
+ax.grid(True, axis="y", linestyle=":", alpha=0.55)
+ax.legend(loc="lower right", fontsize=9.0)
 
-# D: Barplot Regioni Strutturali (Yang et al. 1998) CON barre d'errore inter-seed
+# D: Structural Regions (Yang et al. 1998)
 ax = axes[1, 1]
-rlbls = ["N-terminal\n(1–27)", "Repeat 1 (Critico)\n(28–60)", "Repeat 2\n(61–93)", "C-terminal\n(94–118)"]
+rlbls = ["N-term\n(1–27)", "Repeat 1\n(28–60)", "Repeat 2\n(61–93)", "C-term\n(94–118)"]
 ridxs = [3, 4, 5, 6]
 x = np.arange(len(rlbls))
 m_wt = [stat(wt_reps, "q_win", i)[0] for i in ridxs]
 s_wt = [stat(wt_reps, "q_win", i)[1] for i in ridxs]
 m_tr = [stat(tr_reps, "q_win", i)[0] for i in ridxs]
 s_tr = [stat(tr_reps, "q_win", i)[1] for i in ridxs]
-b1 = ax.bar(x - w/2, m_wt, width=w, yerr=s_wt, capsize=4, color=COL_WT, edgecolor="black", label=f"Wild-Type (n={n_wt})")
-b2 = ax.bar(x + w/2, m_tr, width=w, yerr=s_tr, capsize=4, color=COL_TR, edgecolor="black", label=f"Triplo (n={n_tr})")
+b1 = ax.bar(x - w/2, m_wt, width=w, yerr=s_wt, capsize=4, color=COL_WT, edgecolor=DARKBLUE,
+            error_kw={"ecolor": DARKBLUE, "lw": 1.0}, label=f"Wild-Type (n={n_wt})")
+b2 = ax.bar(x + w/2, m_tr, width=w, yerr=s_tr, capsize=4, color=COL_TR, edgecolor=DARKBLUE,
+            error_kw={"ecolor": DARKBLUE, "lw": 1.0}, label=f"Triple Mutant (n={n_tr})")
 for b, m, s in zip(b1, m_wt, s_wt):
-    ax.text(b.get_x()+b.get_width()/2, m+s+0.008, f"{m:.3f}", ha="center", va="bottom", fontsize=8.2, fontweight="bold", color=COL_WT)
+    ax.text(b.get_x()+b.get_width()/2, m+s+0.008, f"{m:.3f}", ha="center", va="bottom", fontsize=8.6, fontweight="bold", color=COL_WT)
 for b, m, s in zip(b2, m_tr, s_tr):
-    ax.text(b.get_x()+b.get_width()/2, m+s+0.008, f"{m:.3f}", ha="center", va="bottom", fontsize=8.2, fontweight="bold", color=COL_TR)
+    ax.text(b.get_x()+b.get_width()/2, m+s+0.008, f"{m:.3f}", ha="center", va="bottom", fontsize=8.6, fontweight="bold", color=COL_TR)
 ax.set_xticks(x)
-ax.set_xticklabels(rlbls, fontweight="bold")
-ax.set_ylabel("Q-value per Regione ± σ (Finestra Finale 30%)", fontweight="bold")
+ax.set_xticklabels(rlbls, fontweight="bold", fontsize=9.5)
+ax.set_ylabel("Regional Q-Value ± σ (Final 30%)", fontweight="bold", fontsize=10.2)
 ax.set_ylim(max(0.50, min(m-s for m, s in zip(m_wt+m_tr, s_wt+s_tr))-0.07),
             min(1.04, max(m+s for m, s in zip(m_wt+m_tr, s_wt+s_tr))+0.07))
-ax.set_title("D. Stabilità Risolta per Regione Strutturale (Yang et al. 1998)", fontweight="bold", fontsize=10.5)
-ax.grid(True, axis="y", linestyle=":", alpha=0.5)
-ax.legend(loc="lower right", fontsize=8.6)
+ax.set_title("D. Region-Resolved Stability (Yang et al. 1998)", fontweight="bold", fontsize=11.2)
+ax.grid(True, axis="y", linestyle=":", alpha=0.55)
+ax.legend(loc="lower right", fontsize=9.0)
 
 plt.tight_layout(rect=[0, 0, 1, 0.93])
 save_both(fig, "01_WT_vs_Triplo_Q_value_tempo_e_moduli")
@@ -359,21 +338,19 @@ save_both(fig, "01_WT_vs_Triplo_Q_value_tempo_e_moduli")
 # ==============================================================================
 # 2. PLOT 2: 02_WT_vs_Triplo_RMSD_Rgyr_SASA_3AAA
 # ==============================================================================
-fig, axes = plt.subplots(2, 2, figsize=(14.4, 8.8), sharex=True)
-fig.suptitle(
-    f"Wild-Type (2MYO) vs Triplo Mutante (K37L + H68G + T103L) a 400 K\nOsservabili Strutturali Globali e Protezione del Sito Funzionale 3AAA ({seed_subtitle})",
-    fontsize=12.6, fontweight="bold", y=0.98
-)
+fig, axes = plt.subplots(2, 2, figsize=(14.6, 8.8), sharex=True)
+fig.suptitle(f"Global Structural Observables & Functional Interface Preservation\n{seed_subtitle}",
+             fontsize=13.5, fontweight="bold", y=0.98)
 
 panels = [
-    (axes[0, 0], 1, "Backbone RMSD (Å)", "A. Deviazione Backbone Globale (1–118)"),
-    (axes[0, 1], 2, "Functional Mask 3AAA RMSD (Å)", "B. Tenuta Sito Funzionale 3AAA (24 residui CP-binding)"),
-    (axes[1, 0], 3, "Raggio di Girazione Rgyr (Å)", "C. Compattezza Globulare (Rgyr)"),
-    (axes[1, 1], 4, "SASA Totale (Å²)", "D. Esposizione al Solvente (SASA)"),
+    (axes[0, 0], 1, "Backbone RMSD (Å)", "A. Global Backbone RMSD (1–118)"),
+    (axes[0, 1], 2, "Functional Mask RMSD (Å)", "B. Functional Mask 3AAA RMSD (24 CP-Binding Residues)"),
+    (axes[1, 0], 3, "Radius of Gyration Rg (Å)", "C. Globular Compactness (Rg)"),
+    (axes[1, 1], 4, "Total SASA (Å²)", "D. Solvent-Accessible Surface Area (SASA)"),
 ]
 
 for ax, col_i, ylab, title in panels:
-    ax.axvspan(1.75, 2.50, color="#fff8dc", alpha=0.85, label="Finestra finale 30%")
+    ax.axvspan(1.75, 2.50, color=LIGHTBLUE, alpha=0.25, label="Final 30% window")
     t_w, mw_t, sw_t, mat_w = stack_ts(wt_reps, "obs", col_i)
     t_t, mt_t, st_t, mat_t = stack_ts(tr_reps, "obs", col_i)
     for row in mat_w:
@@ -383,17 +360,17 @@ for ax, col_i, ylab, title in panels:
     m_w, s_w, _ = stat(wt_reps, "obs_win", col_i - 1)
     m_t, s_t, _ = stat(tr_reps, "obs_win", col_i - 1)
     fmt = "{:.0f}" if col_i == 4 else "{:.2f}"
-    ax.plot(t_w, mw_t, color=COL_WT, lw=2.0, label=f"Wild-Type (fin: {fmt.format(m_w)} ± {fmt.format(s_w)})")
+    ax.plot(t_w, mw_t, color=COL_WT, lw=2.1, label=f"Wild-Type (final: {fmt.format(m_w)} ± {fmt.format(s_w)})")
     ax.fill_between(t_w, mw_t - sw_t, mw_t + sw_t, color=COL_WT, alpha=0.18)
-    ax.plot(t_t, mt_t, color=COL_TR, lw=2.2, label=f"Triplo Mutante (fin: {fmt.format(m_t)} ± {fmt.format(s_t)})")
+    ax.plot(t_t, mt_t, color=COL_TR, lw=2.3, label=f"Triple Mutant (final: {fmt.format(m_t)} ± {fmt.format(s_t)})")
     ax.fill_between(t_t, mt_t - st_t, mt_t + st_t, color=COL_TR, alpha=0.18)
-    ax.set_ylabel(ylab, fontweight="bold")
-    ax.set_title(title, fontweight="bold", fontsize=10.5)
-    ax.grid(True, linestyle=":", alpha=0.5)
-    ax.legend(loc="upper left", fontsize=8.4)
+    ax.set_ylabel(ylab, fontweight="bold", fontsize=10.2)
+    ax.set_title(title, fontweight="bold", fontsize=11.2)
+    ax.grid(True, linestyle=":", alpha=0.55)
+    ax.legend(loc="upper left", fontsize=8.8)
 
-axes[1, 0].set_xlabel("Tempo di Simulazione a 400 K (ns)", fontweight="bold")
-axes[1, 1].set_xlabel("Tempo di Simulazione a 400 K (ns)", fontweight="bold")
+axes[1, 0].set_xlabel("Simulation Time at 400 K (ns)", fontweight="bold", fontsize=10.2)
+axes[1, 1].set_xlabel("Simulation Time at 400 K (ns)", fontweight="bold", fontsize=10.2)
 plt.tight_layout(rect=[0, 0, 1, 0.93])
 save_both(fig, "02_WT_vs_Triplo_RMSD_Rgyr_SASA_3AAA")
 
@@ -401,11 +378,9 @@ save_both(fig, "02_WT_vs_Triplo_RMSD_Rgyr_SASA_3AAA")
 # ==============================================================================
 # 3. PLOT 3: 03_WT_vs_Triplo_per_residuo_Qi_e_RMSF
 # ==============================================================================
-fig, axes = plt.subplots(3, 1, figsize=(14.4, 10.4), sharex=True)
-fig.suptitle(
-    f"Analisi Locale Residuo-per-Residuo (1–118) a 400 K: Wild-Type vs Triplo Mutante\n({seed_subtitle})",
-    fontsize=12.8, fontweight="bold", y=0.98
-)
+fig, axes = plt.subplots(3, 1, figsize=(14.6, 10.4), sharex=True)
+fig.suptitle(f"Residue-Level Comparison (1–118) at 400 K\n{seed_subtitle}",
+             fontsize=13.5, fontweight="bold", y=0.98)
 
 res_ids = wt_reps[0]["res_ids"]
 wt_qi_m = np.mean(wt_qi_mat, axis=0)
@@ -416,76 +391,76 @@ tr_qi_s = np.std(tr_qi_mat, axis=0, ddof=1) if n_tr >= 2 else np.zeros_like(tr_q
 u60_w, u60_ws, _ = stat(wt_reps, "unst_60")
 u60_t, u60_ts, _ = stat(tr_reps, "unst_60")
 
-# A: <Q_i>_400K sovrapposto con bande ± σ
+# A: <Q_i>
 ax = axes[0]
 for name, r1, r2, col in ANK_BOUNDS:
-    ax.axvspan(r1-0.5, r2+0.5, color=col, alpha=0.45, zorder=0)
+    ax.axvspan(r1-0.5, r2+0.5, color=col, alpha=0.40, zorder=0)
     if r2 < 118:
-        ax.axvline(r2+0.5, color="#7f7f7f", ls="--", lw=0.8)
-    ax.text((r1+r2)/2.0, 1.03, name, ha="center", va="top", fontsize=8.5, fontweight="bold")
-ax.plot(res_ids, wt_qi_m, color=COL_WT, lw=1.8, ls="--", label=f"Wild-Type (critici <0.60: {u60_w:.1f}±{u60_ws:.1f})")
+        ax.axvline(r2+0.5, color=MIDBLUE, ls="--", lw=0.85, alpha=0.65)
+    ax.text((r1+r2)/2.0, 1.03, name, ha="center", va="top", fontsize=9.0, fontweight="bold", color=DARKBLUE)
+ax.plot(res_ids, wt_qi_m, color=COL_WT, lw=1.9, ls="--", label=f"Wild-Type (critical <0.60: {u60_w:.1f}±{u60_ws:.1f})")
 ax.fill_between(res_ids, wt_qi_m - wt_qi_s, wt_qi_m + wt_qi_s, color=COL_WT, alpha=0.16)
-ax.plot(res_ids, tr_qi_m, color=COL_TR, lw=2.1, label=f"Triplo Mutante (critici <0.60: {u60_t:.1f}±{u60_ts:.1f})")
+ax.plot(res_ids, tr_qi_m, color=COL_TR, lw=2.2, label=f"Triple Mutant (critical <0.60: {u60_t:.1f}±{u60_ts:.1f})")
 ax.fill_between(res_ids, tr_qi_m - tr_qi_s, tr_qi_m + tr_qi_s, color=COL_TR, alpha=0.16)
-ax.axhline(0.60, color="#d62728", ls=":", lw=1.3, label="Soglia critica <Q_i> = 0.60")
-ax.set_ylabel("<Q_i>_400K", fontweight="bold")
+ax.axhline(0.60, color=RED, ls=":", lw=1.4, label="Critical threshold ⟨Qᵢ⟩ = 0.60")
+ax.set_ylabel("⟨Qᵢ⟩ at 400 K", fontweight="bold", fontsize=10.2)
 ax.set_ylim(0.25, 1.07)
 ax.set_xlim(0, 119)
-ax.set_title("A. Ritenzione Locale dei Contatti Nativi <Q_i>_400K (media ± σ inter-seed, ultimi 30%)", fontweight="bold", fontsize=10.5)
-ax.grid(True, linestyle=":", alpha=0.5)
-ax.legend(loc="lower right", fontsize=8.5)
+ax.set_title("A. Per-Residue Native Contact Retention ⟨Qᵢ⟩ (Final 30%, μ ± σ)", fontweight="bold", fontsize=11.2)
+ax.grid(True, linestyle=":", alpha=0.55)
+ax.legend(loc="lower right", fontsize=8.8)
 
-# B: Δ<Q_i> = Triplo - WT
+# B: Δ<Q_i> = Triple - WT
 ax = axes[1]
 for name, r1, r2, col in ANK_BOUNDS:
-    ax.axvspan(r1-0.5, r2+0.5, color=col, alpha=0.45, zorder=0)
+    ax.axvspan(r1-0.5, r2+0.5, color=col, alpha=0.40, zorder=0)
     if r2 < 118:
-        ax.axvline(r2+0.5, color="#7f7f7f", ls="--", lw=0.8)
+        ax.axvline(r2+0.5, color=MIDBLUE, ls="--", lw=0.85, alpha=0.65)
 d_qi = tr_qi_m - wt_qi_m
-bcols = ["#2ca02c" if v >= 0 else "#d62728" for v in d_qi]
-ax.bar(res_ids, d_qi, color=bcols, width=0.82, alpha=0.85,
-       label="Δ<Q_i> = Triplo − WT (Verde = Stabilizzato, Rosso = Ridotto)")
-ax.axhline(0.0, color="black", lw=1.0)
+bcols = [MIDBLUE if v >= 0 else RED for v in d_qi]
+ax.bar(res_ids, d_qi, color=bcols, width=0.82, alpha=0.88,
+       label="Δ⟨Qᵢ⟩ = Triple − WT (Blue = Stabilized, Red = Reduced)")
+ax.axhline(0.0, color=DARKBLUE, lw=1.0)
 ymax_dq = max(0.22, float(np.max(np.abs(d_qi))) * 1.25)
 for mr, mtxt in [(37, "K37L"), (68, "H68G"), (103, "T103L")]:
-    ax.axvline(mr, color="#2ca02c", ls="--", lw=1.2)
-    ax.text(mr, ymax_dq * 0.90, mtxt, ha="center", va="top", fontsize=8.4, fontweight="bold",
-            bbox=dict(boxstyle="round,pad=0.2", fc="#e6ffe6", ec="#2ca02c"))
-ax.set_ylabel("Δ<Q_i>_400K", fontweight="bold")
+    ax.axvline(mr, color=DARKBLUE, ls="--", lw=1.2)
+    ax.text(mr, ymax_dq * 0.90, mtxt, ha="center", va="top", fontsize=8.8, fontweight="bold", color=DARKBLUE,
+            bbox=dict(boxstyle="round,pad=0.2", fc=OFFWHITE, ec=DARKBLUE, lw=1.0))
+ax.set_ylabel("Δ⟨Qᵢ⟩", fontweight="bold", fontsize=10.2)
 ax.set_ylim(-ymax_dq, ymax_dq)
-ax.set_title("B. Guadagno di Contatti Nativi per Residuo (Triplo − Wild-Type)", fontweight="bold", fontsize=10.5)
-ax.grid(True, linestyle=":", alpha=0.5)
-ax.legend(loc="lower right", fontsize=8.5)
+ax.set_title("B. Native Contact Gain per Residue (Triple − Wild-Type)", fontweight="bold", fontsize=11.2)
+ax.grid(True, linestyle=":", alpha=0.55)
+ax.legend(loc="lower right", fontsize=8.8)
 
-# C: RMSF(Cα) sovrapposto con bande ± σ
+# C: Cα RMSF
 ax = axes[2]
 for name, r1, r2, col in ANK_BOUNDS:
-    ax.axvspan(r1-0.5, r2+0.5, color=col, alpha=0.45, zorder=0)
+    ax.axvspan(r1-0.5, r2+0.5, color=col, alpha=0.40, zorder=0)
     if r2 < 118:
-        ax.axvline(r2+0.5, color="#7f7f7f", ls="--", lw=0.8)
+        ax.axvline(r2+0.5, color=MIDBLUE, ls="--", lw=0.85, alpha=0.65)
 wt_rmsf_m = np.mean(wt_rmsf_mat, axis=0)
 wt_rmsf_s = np.std(wt_rmsf_mat, axis=0, ddof=1) if n_wt >= 2 else np.zeros_like(wt_rmsf_m)
 tr_rmsf_m = np.mean(tr_rmsf_mat, axis=0)
 tr_rmsf_s = np.std(tr_rmsf_mat, axis=0, ddof=1) if n_tr >= 2 else np.zeros_like(tr_rmsf_m)
 
 ax.plot(res_ids, wt_rmsf_m, color=COL_WT, lw=2.0, ls="--",
-        label=f"Wild-Type (RMSF medio: {np.mean(wt_rmsf_m):.2f} Å)")
+        label=f"Wild-Type (mean RMSF: {np.mean(wt_rmsf_m):.2f} Å)")
 ax.fill_between(res_ids, np.maximum(0.0, wt_rmsf_m - wt_rmsf_s), wt_rmsf_m + wt_rmsf_s, color=COL_WT, alpha=0.18)
 ax.plot(res_ids, tr_rmsf_m, color=COL_TR, lw=2.2,
-        label=f"Triplo Mutante (RMSF medio: {np.mean(tr_rmsf_m):.2f} Å)")
+        label=f"Triple Mutant (mean RMSF: {np.mean(tr_rmsf_m):.2f} Å)")
 ax.fill_between(res_ids, np.maximum(0.0, tr_rmsf_m - tr_rmsf_s), tr_rmsf_m + tr_rmsf_s, color=COL_TR, alpha=0.18)
-for mr in [37, 60, 68, 103]:
+for mr in [37, 68, 103]:
     idx = mr - 1
-    ax.scatter([mr], [tr_rmsf_m[idx]], color="#2ca02c", s=55, zorder=5)
+    ax.scatter([mr], [tr_rmsf_m[idx]], color=MIDBLUE, edgecolor=DARKBLUE, lw=1.0, s=60, zorder=5)
 ymax_r = max(4.8, float(np.max(wt_rmsf_m + wt_rmsf_s)) * 1.12, float(np.max(tr_rmsf_m + tr_rmsf_s)) * 1.12)
-ax.set_xlabel("Numero di Residuo (1–118)", fontweight="bold")
-ax.set_ylabel("RMSF Cα (Å)", fontweight="bold")
+ax.set_xlabel("Residue Number (1–118)", fontweight="bold", fontsize=10.5)
+ax.set_ylabel("Cα RMSF (Å)", fontweight="bold", fontsize=10.2)
 ax.set_ylim(0.0, ymax_r)
-ax.set_title("C. Fluttuazione Atomica Locale RMSF(Cα) in tutta la proteina (media ± σ inter-seed)", fontweight="bold", fontsize=10.5)
-ax.grid(True, linestyle=":", alpha=0.5)
-ax.legend(loc="upper left", fontsize=8.6)
+ax.set_title("C. Per-Residue Flexibility Cα RMSF (μ ± σ inter-seed)", fontweight="bold", fontsize=11.2)
+ax.grid(True, linestyle=":", alpha=0.55)
+ax.legend(loc="upper left", fontsize=8.8)
 
-plt.tight_layout(rect=[0, 0, 1, 0.94])
+plt.tight_layout(rect=[0, 0, 1, 0.93])
 save_both(fig, "03_WT_vs_Triplo_per_residuo_Qi_e_RMSF")
 
-print(f"\n>>> PACCHETTO PRESENTAZIONE PROF MULTI-SEED PRONTO IN: {OUT_DIR}/")
+print(f"\n>>> ENGLISH 1-VS-1 PRESENTATION PACK READY IN: {OUT_DIR}/")

@@ -16,8 +16,17 @@ Genera 2 figure complete (300 DPI) per la presentazione in 06_presentation/:
 """
 
 import os
+import sys
 import numpy as np
 import matplotlib.pyplot as plt
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from palette_style import (
+    apply_figma_style, save_pdf_png,
+    RED, OFFWHITE, LIGHTBLUE, SKYBLUE, MIDBLUE, DARKBLUE,
+    REGION_FILLS, REGION_COLORS,
+)
+apply_figma_style()
 
 os.makedirs("06_presentation", exist_ok=True)
 
@@ -57,65 +66,64 @@ mean_qi = np.array(mean_qi)
 is_mask = np.array(is_mask)
 
 def add_ank_bands(ax):
-    bands = [
-        (1, 27, "#e8f1fa", "N-term"),
-        (28, 60, "#e6f7f5", "Rep1"),
-        (61, 93, "#fff2e6", "Rep2"),
-        (94, 118, "#eafaea", "C-term")
-    ]
-    for r_start, r_end, col, lbl in bands:
-        ax.axvspan(r_start, r_end, color=col, alpha=0.65, zorder=0)
-        ax.axvline(r_end, color="gray", linestyle=":", linewidth=0.8, alpha=0.6)
+    for lbl, r_start, r_end, col in REGION_FILLS:
+        ax.axvspan(r_start, r_end, color=col, alpha=0.40, zorder=0)
+        if r_end < 118:
+            ax.axvline(r_end, color=MIDBLUE, linestyle=":", linewidth=0.9, alpha=0.65)
+
+# Time axes in nanoseconds (300 K = 1.50 ns, 400 K = 2.50 ns)
+t_300 = np.linspace(0.0, 1.50, len(rmsd_300))
+t_400 = np.linspace(0.0, 2.50, len(rmsd_400))
 
 # ==============================================================================
-# FIGURA 5A: Pannello Principale (RMSD, Q-value, RMSF, <Q_i> per residuo)
+# FIGURE 5A: Main WT Baseline Panel (RMSD, Q-value, RMSF, <Q_i> per residue)
 # ==============================================================================
-fig, axes = plt.subplots(2, 2, figsize=(14, 9.5), dpi=300)
-plt.subplots_adjust(hspace=0.34, wspace=0.24)
+fig, axes = plt.subplots(2, 2, figsize=(14, 9.2), dpi=300)
+plt.subplots_adjust(hspace=0.34, wspace=0.22)
 
-# 1. Pannello A: RMSD(t)
+# 1. Panel A: RMSD(t)
 ax = axes[0, 0]
-ax.plot(rmsd_300[:, 0], rmsd_300[:, 1], color="#1f77b4", lw=1.8, label="WT 300 K (Controllo)")
-ax.plot(rmsd_400[:, 0], rmsd_400[:, 1], color="#d62728", lw=1.8, label="WT 400 K (Stress Termico)")
-ax.set_title("A. Backbone RMSD vs Frame", fontsize=12, fontweight="bold")
-ax.set_xlabel("Trajectory Frame")
-ax.set_ylabel("Backbone RMSD (Å)")
-ax.grid(True, linestyle="--", alpha=0.4)
-ax.legend(frameon=True)
+ax.plot(t_300, rmsd_300[:, 1], color=MIDBLUE, lw=2.0, label="WT 300 K (Control)")
+ax.plot(t_400, rmsd_400[:, 1], color=RED, lw=2.0, label="WT 400 K (Thermal Stress)")
+ax.set_title("A. Backbone RMSD Over Time", fontsize=12.5, fontweight="bold")
+ax.set_xlabel("Simulation Time (ns)", fontweight="bold")
+ax.set_ylabel("Backbone RMSD (Å)", fontweight="bold")
+ax.grid(True, linestyle=":", alpha=0.55)
+ax.legend(frameon=True, fontsize=9.5)
 
-# 2. Pannello B: Q-value nel tempo (Globale e per Repeat a 400 K)
+# 2. Panel B: Q-value over time
 ax = axes[0, 1]
-ax.plot(q_300[:, 0], q_300[:, 1], color="#1f77b4", lw=2.0, label="300 K - Q: all-all")
-ax.plot(q_400[:, 0], q_400[:, 1], color="#d62728", lw=2.2, label="400 K - Q: all-all")
-ax.plot(q_400[:, 0], q_400[:, 2], color="#ff7f0e", lw=1.5, ls="--", label="400 K - Q: hydrophilic-all")
-ax.set_title("B. Fraction of Native Contacts $Q(t)$", fontsize=12, fontweight="bold")
-ax.set_xlabel("Trajectory Frame")
-ax.set_ylabel("Native Contacts Fraction $Q$")
-ax.set_ylim(0.4, 1.03)
-ax.grid(True, linestyle="--", alpha=0.4)
-ax.legend(frameon=True)
+ax.plot(t_300, q_300[:, 1], color=MIDBLUE, lw=2.0, label="300 K — Q: all-all")
+ax.plot(t_400, q_400[:, 1], color=RED, lw=2.2, label="400 K — Q: all-all")
+ax.plot(t_400, q_400[:, 2], color=DARKBLUE, lw=1.7, ls="--", label="400 K — Q: hydrophilic-all")
+ax.set_title("B. Fraction of Native Contacts Q(t)", fontsize=12.5, fontweight="bold")
+ax.set_xlabel("Simulation Time (ns)", fontweight="bold")
+ax.set_ylabel("Native Contact Fraction Q", fontweight="bold")
+ax.set_ylim(0.55, 1.03)
+ax.grid(True, linestyle=":", alpha=0.55)
+ax.legend(frameon=True, fontsize=9.5)
 
-# 3. Pannello C: RMSF per residuo (300 K vs 400 K)
+# 3. Panel C: Per-residue RMSF (300 K vs 400 K)
 ax = axes[1, 0]
 add_ank_bands(ax)
-ax.plot(rmsf_300[:, 0], rmsf_300[:, 1], color="#1f77b4", lw=1.8, label="WT 300 K")
-ax.plot(rmsf_400[:, 0], rmsf_400[:, 1], color="#d62728", lw=1.8, label="WT 400 K")
-ax.set_title("C. Per-Residue Flexibility (RMSF $C_\\alpha$) across Ankyrin Repeats", fontsize=12, fontweight="bold")
-ax.set_xlabel("Residue Number (1..118)")
-ax.set_ylabel("RMSF (Å)")
+ax.plot(rmsf_300[:, 0], rmsf_300[:, 1], color=MIDBLUE, lw=2.0, label="WT 300 K")
+ax.plot(rmsf_400[:, 0], rmsf_400[:, 1], color=RED, lw=2.0, label="WT 400 K")
+ax.set_title("C. Per-Residue Flexibility (Cα RMSF)", fontsize=12.5, fontweight="bold")
+ax.set_xlabel("Residue Number (1–118)", fontweight="bold")
+ax.set_ylabel("RMSF (Å)", fontweight="bold")
 ax.set_xlim(1, 118)
-ax.grid(True, linestyle="--", alpha=0.4)
-ax.legend(frameon=True)
+ax.grid(True, linestyle=":", alpha=0.55)
+ax.legend(frameon=True, fontsize=9.5)
 
-# 4. Pannello D: <Q_i> per singolo residuo a 400 K
+# 4. Panel D: <Q_i> per residue at 400 K
 ax = axes[1, 1]
 add_ank_bands(ax)
-ax.plot(res_ids, mean_qi, color="#2b2b2b", lw=1.5, zorder=2, label="$\\langle Q_i \\rangle$ at 400 K")
+ax.plot(res_ids, mean_qi, color=DARKBLUE, lw=1.7, zorder=2, label="⟨Qᵢ⟩ at 400 K (final 30%)")
 cand_mask = (is_mask == 0) & (res_ids > 3) & (res_ids < 116) & (mean_qi < 0.65)
 func_pts  = (is_mask == 1)
-ax.scatter(res_ids[func_pts], mean_qi[func_pts], color="#1f77b4", s=28, zorder=3, label="Functional Mask (CP interface)")
-ax.scatter(res_ids[cand_mask], mean_qi[cand_mask], color="#d62728", s=48, zorder=4, label="Unstable Candidates (Scaffold)")
-ax.axhline(0.60, color="#d62728", linestyle="--", lw=1.4, label="Bekker Threshold ($Q_i = 0.60$)")
+ax.scatter(res_ids[func_pts], mean_qi[func_pts], color=MIDBLUE, edgecolor=DARKBLUE, lw=0.6, s=34, zorder=3, label="Functional Mask (3AAA)")
+ax.scatter(res_ids[cand_mask], mean_qi[cand_mask], color=RED, edgecolor=DARKBLUE, lw=0.6, s=50, zorder=4, label="Unstable Scaffold Candidates")
+ax.axhline(0.60, color=RED, linestyle="--", lw=1.5, label="Threshold (Qᵢ = 0.60)")
 
 non_masked_idx = np.where((is_mask == 0) & (res_ids > 3) & (res_ids < 116) & (n_cont >= 20))[0]
 if len(non_masked_idx) > 0:
@@ -127,74 +135,72 @@ if len(non_masked_idx) > 0:
             textcoords="offset points",
             xytext=(0, -13),
             ha="center",
-            fontsize=8,
+            fontsize=8.5,
             fontweight="bold",
-            color="#b30000"
+            color=RED
         )
 
-ax.set_title("D. Per-Residue Native Contact Retention $\\langle Q_i \\rangle$ at 400 K", fontsize=12, fontweight="bold")
-ax.set_xlabel("Residue Number (1..118)")
-ax.set_ylabel("Mean Contact Fraction $\\langle Q_i \\rangle$")
+ax.set_title("D. Per-Residue Native Contact Retention ⟨Qᵢ⟩ at 400 K", fontsize=12.5, fontweight="bold")
+ax.set_xlabel("Residue Number (1–118)", fontweight="bold")
+ax.set_ylabel("Mean Contact Fraction ⟨Qᵢ⟩", fontweight="bold")
 ax.set_xlim(1, 118)
-ax.set_ylim(0.0, 1.05)
-ax.grid(True, linestyle="--", alpha=0.4)
-ax.legend(loc="lower left", fontsize=8.5, frameon=True)
+ax.set_ylim(0.15, 1.05)
+ax.grid(True, linestyle=":", alpha=0.55)
+ax.legend(loc="lower left", fontsize=8.8, frameon=True)
 
 out_pdf1 = "06_presentation/fig5_wt_baseline_plots.pdf"
-plt.savefig(out_pdf1, format="pdf", bbox_inches="tight")
-plt.close(fig)
-print(f"[OK] Grafico principale vettoriale salvato in: {out_pdf1}")
+save_pdf_png(fig, out_pdf1)
+print(f"[OK] Saved English WT baseline figure: {out_pdf1} (+ transparent PNG)")
 
 # ==============================================================================
-# FIGURA 5B: Osservabili da analysisMD.tcl (Alpha-Helix %, Hbonds, Rgyr, Q per Repeat)
+# FIGURE 5B: Additional WT Observables (Alpha-Helix %, H-Bonds, Rg, Region Q)
 # ==============================================================================
-fig2, axes2 = plt.subplots(2, 2, figsize=(14, 9.5), dpi=300)
-plt.subplots_adjust(hspace=0.34, wspace=0.24)
+fig2, axes2 = plt.subplots(2, 2, figsize=(14, 9.2), dpi=300)
+plt.subplots_adjust(hspace=0.34, wspace=0.22)
 
 # A: Alpha-Helix (%)
 ax = axes2[0, 0]
-ax.plot(alpha_300[:, 0], alpha_300[:, 1] * 100.0, color="#1f77b4", lw=1.8, label="WT 300 K")
-ax.plot(alpha_400[:, 0], alpha_400[:, 1] * 100.0, color="#d62728", lw=1.8, label="WT 400 K")
-ax.set_title("A. $\\alpha$-Helix Content (%) vs Frame (STRIDE)", fontsize=12, fontweight="bold")
-ax.set_xlabel("Trajectory Frame")
-ax.set_ylabel("$\\alpha$-Helicity (%)")
-ax.grid(True, linestyle="--", alpha=0.4)
-ax.legend(frameon=True)
+ax.plot(t_300, alpha_300[:, 1] * 100.0, color=MIDBLUE, lw=2.0, label="WT 300 K")
+ax.plot(t_400, alpha_400[:, 1] * 100.0, color=RED, lw=2.0, label="WT 400 K")
+ax.set_title("A. α-Helix Content (%) Over Time (STRIDE)", fontsize=12.5, fontweight="bold")
+ax.set_xlabel("Simulation Time (ns)", fontweight="bold")
+ax.set_ylabel("α-Helicity (%)", fontweight="bold")
+ax.grid(True, linestyle=":", alpha=0.55)
+ax.legend(frameon=True, fontsize=9.5)
 
-# B: Hydrogen Bonds + Rgyr
+# B: Hydrogen Bonds
 ax = axes2[0, 1]
-ax.plot(hb_300[:, 0], hb_300[:, 1], color="#1f77b4", lw=1.8, label="WT 300 K - H-bonds")
-ax.plot(hb_400[:, 0], hb_400[:, 1], color="#d62728", lw=1.8, label="WT 400 K - H-bonds")
-ax.set_title("B. Intra-Protein Hydrogen Bonds vs Frame", fontsize=12, fontweight="bold")
-ax.set_xlabel("Trajectory Frame")
-ax.set_ylabel("Number of H-Bonds")
-ax.grid(True, linestyle="--", alpha=0.4)
-ax.legend(frameon=True)
+ax.plot(t_300, hb_300[:, 1], color=MIDBLUE, lw=2.0, label="WT 300 K")
+ax.plot(t_400, hb_400[:, 1], color=RED, lw=2.0, label="WT 400 K")
+ax.set_title("B. Intra-Protein Hydrogen Bonds Over Time", fontsize=12.5, fontweight="bold")
+ax.set_xlabel("Simulation Time (ns)", fontweight="bold")
+ax.set_ylabel("Number of H-Bonds", fontweight="bold")
+ax.grid(True, linestyle=":", alpha=0.55)
+ax.legend(frameon=True, fontsize=9.5)
 
-# C: Rgyr & SASA
+# C: Radius of Gyration
 ax = axes2[1, 0]
-ax.plot(rgyr_300[:, 0], rgyr_300[:, 1], color="#1f77b4", lw=1.8, label="WT 300 K - $R_g$")
-ax.plot(rgyr_400[:, 0], rgyr_400[:, 1], color="#d62728", lw=1.8, label="WT 400 K - $R_g$")
-ax.set_title("C. Radius of Gyration ($R_g$) vs Frame", fontsize=12, fontweight="bold")
-ax.set_xlabel("Trajectory Frame")
-ax.set_ylabel("$R_g$ (Å)")
-ax.grid(True, linestyle="--", alpha=0.4)
-ax.legend(frameon=True)
+ax.plot(t_300, rgyr_300[:, 1], color=MIDBLUE, lw=2.0, label="WT 300 K")
+ax.plot(t_400, rgyr_400[:, 1], color=RED, lw=2.0, label="WT 400 K")
+ax.set_title("C. Radius of Gyration (Rg) Over Time", fontsize=12.5, fontweight="bold")
+ax.set_xlabel("Simulation Time (ns)", fontweight="bold")
+ax.set_ylabel("Rg (Å)", fontweight="bold")
+ax.grid(True, linestyle=":", alpha=0.55)
+ax.legend(frameon=True, fontsize=9.5)
 
-# D: Q-value per Regione Strutturale (Yang et al. 1998) a 400 K
+# D: Region-Resolved Q(t) at 400 K (Yang et al. 1998)
 ax = axes2[1, 1]
-ax.plot(q_400[:, 0], q_400[:, 4], lw=1.8, color="#1f77b4", label="N-terminal (1–27)")
-ax.plot(q_400[:, 0], q_400[:, 5], lw=1.8, color="#17becf", label="Ankyrin Repeat 1 (28–60)")
-ax.plot(q_400[:, 0], q_400[:, 6], lw=1.8, color="#ff7f0e", label="Ankyrin Repeat 2 (61–93)")
-ax.plot(q_400[:, 0], q_400[:, 7], lw=1.8, color="#2ca02c", label="C-terminal (94–118)")
-ax.set_title("D. Region-Resolved $Q(t)$ at 400 K (Yang et al. 1998)", fontsize=12, fontweight="bold")
-ax.set_xlabel("Trajectory Frame")
-ax.set_ylabel("Native Contacts Fraction $Q$")
-ax.set_ylim(0.4, 1.03)
-ax.grid(True, linestyle="--", alpha=0.4)
-ax.legend(frameon=True)
+ax.plot(t_400, q_400[:, 4], lw=2.0, color=REGION_COLORS["N-term"], label="N-terminal (1–27)")
+ax.plot(t_400, q_400[:, 5], lw=2.2, color=REGION_COLORS["Rep1"],   label="Ankyrin Repeat 1 (28–60)")
+ax.plot(t_400, q_400[:, 6], lw=2.0, color=REGION_COLORS["Rep2"],   label="Ankyrin Repeat 2 (61–93)")
+ax.plot(t_400, q_400[:, 7], lw=2.0, color=REGION_COLORS["C-term"], label="C-terminal (94–118)")
+ax.set_title("D. Region-Resolved Q(t) at 400 K (Yang et al. 1998)", fontsize=12.5, fontweight="bold")
+ax.set_xlabel("Simulation Time (ns)", fontweight="bold")
+ax.set_ylabel("Native Contact Fraction Q", fontweight="bold")
+ax.set_ylim(0.50, 1.03)
+ax.grid(True, linestyle=":", alpha=0.55)
+ax.legend(frameon=True, fontsize=9.2)
 
 out_pdf2 = "06_presentation/fig5b_wt_analysisMD_observables.pdf"
-plt.savefig(out_pdf2, format="pdf", bbox_inches="tight")
-plt.close(fig2)
-print(f"[OK] Grafico osservabili analysisMD.tcl vettoriale salvato in: {out_pdf2}")
+save_pdf_png(fig2, out_pdf2)
+print(f"[OK] Saved English WT observables figure: {out_pdf2} (+ transparent PNG)")

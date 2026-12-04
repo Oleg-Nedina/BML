@@ -17,11 +17,19 @@ Genera:
 """
 
 import os
+import sys
 import re
 import csv
 import glob
 import numpy as np
 import matplotlib.pyplot as plt
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from palette_style import (
+    apply_figma_style, save_pdf_png,
+    RED, OFFWHITE, LIGHTBLUE, SKYBLUE, MIDBLUE, DARKBLUE,
+)
+apply_figma_style()
 
 os.makedirs("03_mutations", exist_ok=True)
 os.makedirs("06_presentation", exist_ok=True)
@@ -407,37 +415,45 @@ with open(out_master, "w") as f:
             if len(seen_pairs) >= 10:
                 break
 
-# Grafico PDF della scomposizione energetica (Energy Breakdown) per le Top 10 mutazioni "pulite" (senza CYS/PRO-breaker/H-bond breaker)
+# Clean English Energy Breakdown figure for Top 10 consensus candidates (Yang et al. 1998 regions)
 clean_top = [r for r in records if "[" not in r["cons_label"]][:10][::-1]
 
-fig, ax = plt.subplots(figsize=(11.5, 5.5))
+def _yang_reg(rid):
+    if rid <= 27:
+        return "N-term"
+    if rid <= 60:
+        return "Rep1"
+    if rid <= 93:
+        return "Rep2"
+    return "C-term"
+
+fig, ax = plt.subplots(figsize=(11.8, 5.8))
 y_pos = np.arange(len(clean_top))
-labels = [f"{r['mut']} ({r['repeat']}, {r['pillars']}/5★)" for r in clean_top]
+labels = [f"{r['mut']} ({_yang_reg(r['res_id'])}, {r['pillars']}/5★)" for r in clean_top]
 
 tot_ddg = [r["ddg_foldx"] for r in clean_top]
 vdw_solv = [r["dVdW_SolvH"] for r in clean_top]
 clash_tors = [r["dClash"] for r in clean_top]
 hbond = [r["dHBond"] for r in clean_top]
 
-bar_w = 0.22
-ax.barh(y_pos + 1.5*bar_w, tot_ddg, height=bar_w, color="#1f77b4", edgecolor="#111111", label="ΔΔG Totale FoldX (kcal/mol)")
-ax.barh(y_pos + 0.5*bar_w, vdw_solv, height=bar_w, color="#2ca02c", edgecolor="#111111", label="Δ(VdW + Solvatazione Idrofobica)")
-ax.barh(y_pos - 0.5*bar_w, clash_tors, height=bar_w, color="#ff7f0e", edgecolor="#111111", label="Δ(Rilascio Clash Sterici & Torsionali)")
-ax.barh(y_pos - 1.5*bar_w, hbond, height=bar_w, color="#9467bd", edgecolor="#111111", label="Δ(Legami a Idrogeno H-Bond)")
+bar_w = 0.21
+ax.barh(y_pos + 1.5*bar_w, tot_ddg, height=bar_w, color=DARKBLUE, edgecolor=DARKBLUE, lw=0.7, label="Total FoldX ΔΔG (kcal/mol)")
+ax.barh(y_pos + 0.5*bar_w, vdw_solv, height=bar_w, color=MIDBLUE, edgecolor=DARKBLUE, lw=0.7, label="Δ(VdW + Hydrophobic Solvation)")
+ax.barh(y_pos - 0.5*bar_w, clash_tors, height=bar_w, color=LIGHTBLUE, edgecolor=DARKBLUE, lw=0.7, label="Δ(Steric & Torsional Clash Relief)")
+ax.barh(y_pos - 1.5*bar_w, hbond, height=bar_w, color=SKYBLUE, edgecolor=DARKBLUE, lw=0.7, label="Δ(Hydrogen Bonds)")
 
-ax.axvline(0.0, color="#222222", lw=1.0)
-ax.axvline(-1.0, color="#cc0000", lw=1.1, ls="--", label="Soglia -1.0 kcal/mol")
+ax.axvline(0.0, color=DARKBLUE, lw=1.0)
+ax.axvline(-1.0, color=RED, lw=1.4, ls="--", label="Threshold (−1.0 kcal/mol)")
 ax.set_yticks(y_pos)
-ax.set_yticklabels(labels, fontsize=9.5, fontweight="bold")
-ax.set_xlabel("Contributo Energetico ΔΔG (kcal/mol)  [Negativo = Stabilizzante]", fontsize=10, fontweight="bold")
-ax.set_title("Scomposizione Fisico-Chimica (FoldX Energy Breakdown) dei Migliori Candidati Multi-Tool (5 Pilastri)", fontsize=11.5, fontweight="bold")
-ax.grid(axis="x", linestyle=":", alpha=0.6)
-ax.legend(loc="lower left", frameon=True, fontsize=8.5)
+ax.set_yticklabels(labels, fontsize=10.0, fontweight="bold")
+ax.set_xlabel("FoldX Energy Contribution ΔΔG (kcal/mol)  [Negative = Stabilizing]", fontsize=10.8, fontweight="bold")
+ax.set_title("Top 10 Multi-Tool Consensus Candidates — FoldX Energy Breakdown (5 Pillars)", fontsize=12.5, fontweight="bold")
+ax.grid(axis="x", linestyle=":", alpha=0.55)
+ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.14), ncol=3, frameon=True, fontsize=9.0)
 
 plt.tight_layout()
 pdf_out = "06_presentation/fig8_consensus_energy_breakdown.pdf"
-plt.savefig(pdf_out, format="pdf", bbox_inches="tight")
-plt.close()
+save_pdf_png(fig, pdf_out)
 
 print("==================================================================")
 print(f" Tabella Master di Consenso salvata in : {out_master}")

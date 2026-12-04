@@ -27,12 +27,12 @@ MAX_ASA = {
     "TYR": 263, "VAL": 174,
 }
 
-# Ankyrin-like structural regions
+# Ankyrin-like structural regions (Figma palette)
 REGIONS = [
-    ("N-terminal", 1, 27, "#8094d8"),
-    ("Repeat 1", 28, 60, "#df8585"),
-    ("Repeat 2", 61, 93, "#88c98b"),
-    ("C-terminal", 94, 118, "#bc91ce"),
+    ("N-terminal (1–27)", 1, 27, "#f1faee"),
+    ("Repeat 1 (28–60)", 28, 60, "#a8dadc"),
+    ("Repeat 2 (61–93)", 61, 93, "#f1faee"),
+    ("C-terminal (94–118)", 94, 118, "#a8dadc"),
 ]
 
 def get_region(resid):
@@ -89,50 +89,52 @@ if (df["RSA"] > 1).any():
 # Plot RSA along the protein sequence
 # ===============================================
 
-fig, ax = plt.subplots(figsize=(12, 4.5))
+plt.rcParams.update({
+    "text.color": "#1d3557", "axes.labelcolor": "#1d3557", "axes.titlecolor": "#1d3557",
+    "axes.edgecolor": "#1d3557", "xtick.color": "#1d3557", "ytick.color": "#1d3557",
+    "legend.facecolor": "#f1faee", "legend.edgecolor": "#a8dadc",
+    "figure.facecolor": "none", "axes.facecolor": "none",
+})
+
+fig, ax = plt.subplots(figsize=(12, 4.6))
 
 # Shade ankyrin-like regions
 for name, start, end, color in REGIONS:
-    ax.axvspan(
-        start - 0.5,
-        end + 0.5,
-        color=color,
-        alpha=0.20,
-        label=name,
-    )
+    ax.axvspan(start - 0.5, end + 0.5, color=color, alpha=0.35, zorder=0)
+    if end < 118:
+        ax.axvline(end + 0.5, color="#457b9d", linestyle=":", linewidth=0.9, alpha=0.7)
+    ax.text((start + end) / 2.0, max(1.0, df["RSA"].max() * 1.07), name,
+            ha="center", va="top", fontsize=9.2, fontweight="bold", color="#1d3557")
 
 # Plot RSA
 ax.plot(
     df["Residue"],
     df["RSA"],
-    color="#294c73",
-    linewidth=1.3,
+    color="#457b9d",
+    linewidth=1.6,
     marker="o",
-    markersize=2.5,
+    markersize=2.8,
+    markerfacecolor="#1d3557",
+    markeredgecolor="#1d3557",
+    label="Per-residue RSA",
 )
 
-# Reference threshold for solvent exposure
-ax.axhline(
-    0.25,
-    color="gray",
-    linestyle="--",
-    linewidth=1,
-    label="RSA = 0.25",
-)
+# Reference thresholds
+ax.axhline(0.25, color="#e63946", linestyle="--", linewidth=1.3, label="Exposed threshold (RSA = 0.25)")
+ax.axhline(0.05, color="#1d3557", linestyle=":", linewidth=1.2, label="Buried core threshold (RSA = 0.05)")
 
-ax.set_xlabel("Residue position")
-ax.set_ylabel("Relative Solvent Accessibility (RSA)")
-ax.set_title("Myotrophin (2MYO) - Solvent Accessibility")
+ax.set_xlabel("Residue Position (1–118)", fontweight="bold", fontsize=10.5)
+ax.set_ylabel("Relative Solvent Accessibility (RSA)", fontweight="bold", fontsize=10.5)
+ax.set_title("Myotrophin (2MYO) — Relative Solvent Accessibility", fontweight="bold", fontsize=12.5, pad=10)
 
 ax.set_xlim(1, 118)
-ax.set_ylim(0, max(1.0, df["RSA"].max() * 1.05))
+ax.set_ylim(0, max(1.08, df["RSA"].max() * 1.12))
 
-ax.legend(fontsize=8, ncol=5, loc="upper center",
-          bbox_to_anchor=(0.5, -0.17))
-ax.grid(axis="y", alpha=0.2)
+ax.legend(fontsize=9.0, ncol=3, loc="upper center", bbox_to_anchor=(0.5, -0.17), frameon=True)
+ax.grid(axis="y", color="#a8dadc", linestyle=":", alpha=0.6)
 
 fig.tight_layout()
-fig.savefig(FIGURE, dpi=300, bbox_inches="tight")
+fig.savefig(FIGURE, dpi=300, bbox_inches="tight", transparent=True)
 plt.close(fig)
 
 print(f"\nCSV saved: {OUTPUT}")

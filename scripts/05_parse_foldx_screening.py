@@ -15,10 +15,18 @@ Fase 3 (ROAD3.md - Passo 3.3):
 """
 
 import os
+import sys
 import re
 import glob
 import numpy as np
 import matplotlib.pyplot as plt
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from palette_style import (
+    apply_figma_style, save_pdf_png,
+    RED, OFFWHITE, LIGHTBLUE, SKYBLUE, MIDBLUE, DARKBLUE, REGION_COLORS,
+)
+apply_figma_style()
 
 os.makedirs("03_mutations", exist_ok=True)
 os.makedirs("06_presentation", exist_ok=True)
@@ -146,51 +154,58 @@ with open(out_txt, "w") as f:
                 note = desc
         f.write(f"{idx:<5d} {wt1}{res_id}{mut1:<7s} {code:<14s} {rep:<8s} {ddg:<+22.4f} {qi_val:<12s} {note}\n")
 
-# Generazione Grafico Vettoriale PDF delle Top 20 mutazioni stabilizzanti
+# Generate clean English vector PDF of Top 20 stabilizing mutations (Yang et al. 1998 regions)
+import matplotlib.patches as mpatches
 top_n = [m for m in mutations if m[0] < 0][:20]
 if not top_n:
     top_n = mutations[:15]
 
-fig, ax = plt.subplots(figsize=(10.5, 5.5))
+fig, ax = plt.subplots(figsize=(10.8, 6.0))
 labels = [f"{m[2]}{m[1]}{m[3]}" for m in top_n][::-1]
 ddgs = [m[0] for m in top_n][::-1]
 resids = [m[1] for m in top_n][::-1]
 
 colors = []
 for r, (_, _, wt1, mut1, _) in zip(resids, top_n[::-1]):
-    if r in CONSENSUS_TARGETS and mut1 in CONSENSUS_TARGETS[r][0].split("/"):
-        colors.append("#2ca02c")  # Verde: sia stabilizzante FoldX sia Consenso Ankyrin!
-    elif r <= 34:
-        colors.append("#1f77b4")
-    elif r <= 67:
-        colors.append("#17becf")
-    elif r <= 100:
-        colors.append("#ff7f0e")
+    if r <= 27:
+        colors.append(REGION_COLORS["N-term"])
+    elif r <= 60:
+        colors.append(REGION_COLORS["Rep1"])
+    elif r <= 93:
+        colors.append(REGION_COLORS["Rep2"])
     else:
-        colors.append("#9467bd")
+        colors.append(REGION_COLORS["C-term"])
 
-bars = ax.barh(range(len(labels)), ddgs, color=colors, edgecolor="#222222", height=0.72)
-ax.axvline(0.0, color="#333333", lw=1.0)
-ax.axvline(-1.0, color="#cc0000", lw=1.2, ls="--", label="Soglia forte stabilizzazione (ΔΔG = -1.0 kcal/mol)")
+bars = ax.barh(range(len(labels)), ddgs, color=colors, edgecolor=DARKBLUE, linewidth=0.9, height=0.72)
+ax.axvline(0.0, color=DARKBLUE, lw=1.0)
+ax.axvline(-1.0, color=RED, lw=1.5, ls="--", label="Strong Stabilization Threshold (−1.0 kcal/mol)")
 
 for bar, val in zip(bars, ddgs):
-    ax.text(val - 0.04 if val < 0 else val + 0.04,
+    ax.text(val - 0.05 if val < 0 else val + 0.05,
             bar.get_y() + bar.get_height() / 2.0,
             f"{val:+.2f}",
             va="center", ha="right" if val < 0 else "left",
-            fontsize=8.5, fontweight="bold")
+            fontsize=9.0, fontweight="bold", color=DARKBLUE)
 
+ax.set_xlim(min(ddgs) - 0.55, 0.25)
 ax.set_yticks(range(len(labels)))
-ax.set_yticklabels(labels, fontsize=9.5, fontweight="bold")
-ax.set_xlabel("FoldX ΔΔG = ΔG_mut - ΔG_WT (kcal/mol)  [Valori negativi = Stabilizzante]", fontsize=10, fontweight="bold")
-ax.set_title("Top 20 Mutazioni Termostabilizzanti in Myotrophin (2MYO) da FoldX PositionScan", fontsize=11.5, fontweight="bold")
-ax.grid(axis="x", linestyle=":", alpha=0.6)
-ax.legend(loc="lower left", frameon=True, fontsize=9)
+ax.set_yticklabels(labels, fontsize=10.0, fontweight="bold")
+ax.set_xlabel("FoldX PositionScan ΔΔG (kcal/mol)  [More negative = More stabilizing]", fontsize=10.8, fontweight="bold")
+ax.set_title("Top 20 Stabilizing Mutations from FoldX PositionScan (88 Mutable Positions)", fontsize=12.5, fontweight="bold")
+ax.grid(axis="x", linestyle=":", alpha=0.55)
+
+reg_handles = [
+    mpatches.Patch(facecolor=REGION_COLORS["N-term"], edgecolor=DARKBLUE, label="N-terminal (1–27)"),
+    mpatches.Patch(facecolor=REGION_COLORS["Rep1"],   edgecolor=DARKBLUE, label="Repeat 1 (28–60)"),
+    mpatches.Patch(facecolor=REGION_COLORS["Rep2"],   edgecolor=DARKBLUE, label="Repeat 2 (61–93)"),
+    mpatches.Patch(facecolor=REGION_COLORS["C-term"], edgecolor=DARKBLUE, label="C-terminal (94–118)"),
+    plt.Line2D([0], [0], color=RED, lw=1.5, ls="--", label="Threshold (−1.0 kcal/mol)"),
+]
+ax.legend(handles=reg_handles, loc="lower left", frameon=True, fontsize=9.0)
 
 plt.tight_layout()
 pdf_path = "06_presentation/fig7_foldx_position_scan_heatmap.pdf"
-plt.savefig(pdf_path, format="pdf", bbox_inches="tight")
-plt.close()
+save_pdf_png(fig, pdf_path)
 
 print("==================================================================")
 print(f" Classifica FoldX salvata in : {out_txt}")
